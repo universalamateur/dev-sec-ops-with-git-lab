@@ -453,3 +453,5 @@ See `/runBooks/GitLab-Features-Showcase-Recommendations.md` for full roadmap:
 - **Feature Roadmap**: See
   `/runBooks/GitLab-Features-Showcase-Recommendations.md`
 - **Container Security**: See `/runBooks/ContainerSecurityVulnerabilities.md`
+
+Last Update: 5th Nov 2025
