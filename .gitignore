@@ -184,8 +184,10 @@ celerybeat.pid
 
 # Environments
 .env
-.env.example
 .venv
+
+# GitLab Duo MCP secrets
+.gitlab/duo/mcp.json.local
 env/
 venv/
 ENV/

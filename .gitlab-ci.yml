@@ -86,7 +86,37 @@ variables:
 
 
 # ==========================================================================
-# 5. includes
+# 5. PLAYWRIGHT E2E TESTING BASE TEMPLATE
+# ==========================================================================
+# Base configuration for Playwright browser automation tests
+# Uses the official Playwright Python image with pre-installed browsers
+.e2e-base:
+  stage: '🚂 test'
+  image: mcr.microsoft.com/playwright/python:v1.55.0-jammy
+  interruptible: true
+  services:
+    - name: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      alias: devsecops-app
+  variables:
+    BASE_URL: "http://devsecops-app:5000"
+    PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+  before_script:
+    - pip install pytest-playwright
+    - pip install -r requirements.txt
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - test-results/
+    reports:
+      junit: test-results/junit.xml
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# ==========================================================================
+# 6. includes
 # ==========================================================================
 include:
  # Dependency scanning
@@ -101,6 +131,8 @@ include:
   - component: $CI_SERVER_FQDN/components/code-quality-oss/codequality-os-scanners-integration/flake8@1.1.1
     inputs:
       stage: '🚂 test'
+# API Fuzzing for security testing (requires OpenAPI spec)
+#  - template: API-Fuzzing.gitlab-ci.yml
 # Container scanning for vulnerabilities
 #  - component: $CI_SERVER_FQDN/components/container-scanning/container-scanning@5.0.1
 #    inputs:
@@ -337,6 +369,54 @@ Functional:tests:
         path: coverage.xml
       junit: junit.xml
 
+# ==========================================================================
+# E2E TESTING JOBS (Playwright)
+# ==========================================================================
+# Smoke tests - Quick validation of critical paths
+e2e-smoke-tests:
+  extends: .e2e-base
+  needs:
+    - job: image:build
+      artifacts: false
+  script:
+    - pytest tests/e2e/ -m smoke --junitxml=test-results/junit.xml || true
+  allow_failure: true
+
+# Full E2E test suite - Comprehensive browser testing
+e2e-full-tests:
+  extends: .e2e-base
+  needs:
+    - job: image:build
+      artifacts: false
+    - job: e2e-smoke-tests
+      artifacts: false
+  script:
+    - pytest tests/e2e/ --junitxml=test-results/junit.xml || true
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+
+# Cross-browser E2E tests - Test across multiple browsers
+e2e-cross-browser:
+  extends: .e2e-base
+  needs:
+    - job: image:build
+      artifacts: false
+    - job: e2e-smoke-tests
+      artifacts: false
+  parallel:
+    matrix:
+      - BROWSER: ["chromium", "firefox", "webkit"]
+  script:
+    - pytest tests/e2e/ --browser $BROWSER --junitxml=test-results/junit-$BROWSER.xml || true
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
 # SubComponent A Runs
 SubComponentA:
   stage: '⚙️ Run'
@@ -401,24 +481,25 @@ pages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 # Create GitLab Pages review app for merge requests
+# Review apps stay active until MR is merged/closed (auto_stop_in removed)
 create-pages-review-app:
   stage: '🐍 deploy'
   needs:
     - build-static
   script:
     - echo "Deploying Pages review app for MR ${CI_MERGE_REQUEST_IID}"
-    - echo "Review app URL ${CI_PAGES_URL}"
+    - echo "Review app URL ${CI_PAGES_URL}/-/mr-${CI_MERGE_REQUEST_IID}/"
   pages:
     publish: public
     path_prefix: "mr-$CI_MERGE_REQUEST_IID"
   environment:
     name: "Pages Review MR ${CI_MERGE_REQUEST_IID}"
-    url: $CI_PAGES_URL
+    url: "${CI_PAGES_URL}/-/mr-${CI_MERGE_REQUEST_IID}/"
     on_stop: stop_pages_review_app
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Stop GitLab Pages review app
+# Stop GitLab Pages review app (manual trigger or on MR close)
 stop_pages_review_app:
   stage: '🛑 Stop'
   variables:
@@ -432,3 +513,109 @@ stop_pages_review_app:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: manual
+      allow_failure: true
+
+# ==========================================================================
+# PACKAGE REGISTRY & RELEASE MANAGEMENT
+# ==========================================================================
+# Publish package to GitLab Generic Package Registry
+publish-package:
+  stage: '🐍 deploy'
+  image: curlimages/curl:latest
+  needs:
+    - Functional:tests
+  variables:
+    PACKAGE_NAME: "devsecops-app"
+    PACKAGE_VERSION: "${CI_COMMIT_TAG:-${CI_COMMIT_SHORT_SHA}}"
+  script:
+    - |
+      echo "📦 Publishing package ${PACKAGE_NAME} v${PACKAGE_VERSION}"
+      # Create a tarball of the application
+      tar -czvf ${PACKAGE_NAME}-${PACKAGE_VERSION}.tar.gz \
+        --exclude='.git' \
+        --exclude='*.pyc' \
+        --exclude='__pycache__' \
+        --exclude='.venv' \
+        --exclude='build' \
+        --exclude='public' \
+        app.py templates/ static/ requirements.txt
+
+      # Upload to GitLab Generic Package Registry
+      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+           --upload-file ${PACKAGE_NAME}-${PACKAGE_VERSION}.tar.gz \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${PACKAGE_VERSION}/${PACKAGE_NAME}-${PACKAGE_VERSION}.tar.gz"
+
+      echo "✅ Package published successfully"
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+# Create GitLab Release (only on tags)
+create-release:
+  stage: '🐍 deploy'
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs:
+    - job: Functional:tests
+      artifacts: false
+    - job: publish-package
+      artifacts: false
+  variables:
+    PACKAGE_NAME: "devsecops-app"
+  script:
+    - echo "🚀 Creating release for tag ${CI_COMMIT_TAG}"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: "Release $CI_COMMIT_TAG"
+    description: |
+      ## DevSecOps Demo Application Release ${CI_COMMIT_TAG}
+
+      ### What's New
+      - See [CHANGELOG](CHANGELOG.md) for details
+
+      ### Downloads
+      - [Package Archive](${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/${PACKAGE_NAME}-${CI_COMMIT_TAG}.tar.gz)
+      - [Container Image](${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG})
+
+      ### Installation
+      ```bash
+      # Pull container image
+      docker pull ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
+
+      # Or download package
+      curl -L "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/${PACKAGE_NAME}-${CI_COMMIT_TAG}.tar.gz" -o app.tar.gz
+      ```
+    assets:
+      links:
+        - name: "Container Image"
+          url: "${CI_REGISTRY}/gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app:${CI_COMMIT_TAG}"
+          link_type: "image"
+        - name: "Package Archive"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${CI_COMMIT_TAG}/${PACKAGE_NAME}-${CI_COMMIT_TAG}.tar.gz"
+          link_type: "package"
+  rules:
+    - if: $CI_COMMIT_TAG
+
+# ==========================================================================
+# CLEANUP JOBS
+# ==========================================================================
+# Clean up pre-release packages (keep only tagged releases)
+cleanup-prerelease-packages:
+  stage: '📚 cleanup'
+  image: curlimages/curl:latest
+  needs: []
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - |
+      echo "🧹 Cleaning up pre-release packages older than 30 days..."
+      # List packages and filter for deletion
+      # Note: This is a placeholder - actual implementation requires GitLab API calls
+      # to list and delete packages based on creation date
+      echo "Package cleanup job executed - review packages manually at:"
+      echo "${CI_PROJECT_URL}/-/packages"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  allow_failure: true

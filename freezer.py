@@ -11,9 +11,11 @@ from flask_frozen import Freezer
 from app import app
 
 # Configure Flask-Frozen for static site generation
+# Exclude vulnerable routes and POST-only endpoints from static generation
 app.config['FREEZER_IGNORE_ENDPOINTS'] = [
-    'admin_login',       # Command injection vulnerability (CWE-78)
-    'get_file',          # Path traversal vulnerability (CWE-22)
+    'admin_login',          # Command injection vulnerability (CWE-78)
+    'check_username',       # SQL injection vulnerability (CWE-89)
+    'get_file',             # Path traversal vulnerability (CWE-22)
     'submit_contact_form',  # POST-only route
 ]
 

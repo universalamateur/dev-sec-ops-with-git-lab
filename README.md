@@ -76,31 +76,53 @@ below.
    cd devsecops-app
    ```
 
-2. **Create and activate virtual environment**
+2. **Create virtual environment (first time only)**
 
    ```bash
    python3 -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
    ```
 
-3. **Install dependencies**
+3. **Configure environment variables**
+
+   Edit `.env` file at project root with your API keys:
 
    ```bash
-   pip install -r requirements.txt
+   # Required: Update these placeholders in .env
+   CONTEXT7_API_KEY="your-key"      # https://context7.com/dashboard
+   SONARQUBE_TOKEN="your-token"     # https://sonarcloud.io/account/security
    ```
 
-4. **Run the application**
+4. **Start the application**
 
    ```bash
-   python -m flask run
+   source .env && source .venv/bin/activate && pip install -r requirements.txt && flask run
    ```
 
-5. **Run tests (optional)**
+   Or for subsequent runs (dependencies already installed):
 
    ```bash
-   pip install pytest pytest-cov
+   source .env && source .venv/bin/activate && flask run
+   ```
+
+5. **Run tests**
+
+   ```bash
+   source .env && source .venv/bin/activate
    pytest --cov --cov-report term --cov-report xml:coverage.xml
    ```
+
+### Environment Variables
+
+All configuration is in a single `.env` file at project root:
+
+| Variable | Purpose | Required |
+|----------|---------|----------|
+| `FLASK_APP` | Flask entry point | ✅ Pre-configured |
+| `SENTRY_DSN` | Error monitoring | ✅ Pre-configured |
+| `SENTRY_ENVIRONMENT` | Environment tag | ✅ Pre-configured |
+| `CONTEXT7_API_KEY` | MCP library docs | ⚠️ Add your key |
+| `SONARQUBE_TOKEN` | Code quality | ⚠️ Add your token |
+| `SONARQUBE_ORG` | SonarCloud org | ✅ Pre-configured |
 
 ### Docker Setup
 
@@ -117,8 +139,8 @@ docker run -p 5000:5000 devsecops-app
 ### Test Commands
 
 ```bash
-# Activate virtual environment first
-source .venv/bin/activate
+# Load environment and activate venv
+source .env && source .venv/bin/activate
 
 # Run all tests with coverage
 pytest --cov --cov-report term --cov-report xml:coverage.xml --junit-xml=junit.xml

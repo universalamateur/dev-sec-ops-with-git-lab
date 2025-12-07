@@ -14,7 +14,6 @@
         "getJiraIssue",
         "searchJiraIssuesUsingJql",
         "getJiraIssueRemoteIssueLinks",
-        "getJiraProjectIssueTypesMetadata",
         "getConfluencePage",
         "getPagesInConfluenceSpace",
         "getConfluencePageFooterComments",
@@ -24,27 +23,61 @@
         "search"
       ]
     },
-    "knowledge-graph": {
-      "type": "sse",
-      "url": "http://localhost:27495/mcp/sse",
+    "sentry": {
+      "type": "http",
+      "url": "https://mcp.sentry.dev/mcp",
+      "approvedTools": ["get_issue", "search_issues", "get_project"]
+    },
+    "flag-master": {
+      "type": "stdio",
+      "command": "/Users/falko/git/duo-mcp-workshop/.venv/bin/python",
+      "args": ["mcp_server.py"],
+      "cwd": "/Users/falko/git/duo-mcp-workshop",
+      "env": {
+        "PYTHONPATH": "/Users/falko/git/duo-mcp-workshop"
+      },
       "approvedTools": true
     },
+    "memory": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "env": {},
+      "approvedTools": [
+        "create_entities",
+        "create_relations",
+        "add_observations",
+        "delete_entities",
+        "delete_observations",
+        "delete_relations",
+        "read_graph",
+        "search_nodes",
+        "open_nodes"
+      ]
+    },
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@1.0.31"],
+      "env": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+      },
+      "approvedTools": ["resolve-library-id", "get-library-docs"]
+    },
     "sonarqube": {
+      "type": "stdio",
       "command": "docker",
       "args": [
-        "run",
-        "-i",
-        "--rm",
-        "-e",
-        "SONARQUBE_TOKEN",
-        "-e",
-        "SONARQUBE_ORG",
+        "run", "-i", "--rm",
+        "-e", "SONARQUBE_TOKEN",
+        "-e", "SONARQUBE_ORG",
         "mcp/sonarqube"
       ],
       "env": {
-        "SONARQUBE_TOKEN": "",
-        "SONARQUBE_ORG": "devsecops-demo-1"
-      }
+        "SONARQUBE_TOKEN": "${SONARQUBE_TOKEN}",
+        "SONARQUBE_ORG": "${SONARQUBE_ORG}"
+      },
+      "approvedTools": true
     }
   }
 }

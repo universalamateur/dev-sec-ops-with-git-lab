@@ -14,8 +14,30 @@ from hashlib import sha256
 from typing import Optional, Tuple
 from urllib.parse import unquote
 
+import sentry_sdk
 from flask import Flask, request, render_template, redirect, url_for, flash, send_file, session
 import pytz
+
+# Initialize Sentry for error monitoring and APM
+# DSN is loaded from environment variable for security, with fallback for development
+sentry_sdk.init(
+    dsn=os.environ.get(
+        "SENTRY_DSN",
+        "https://c737ffe527197ef9a3b75850cf0f6df4@o4510494722818048.ingest.de.sentry.io/4510494731927632"
+    ),
+    # Enable performance monitoring
+    traces_sample_rate=1.0,
+    # Enable profiling for performance insights
+    profiles_sample_rate=1.0,
+    # Set environment from ENV variable or default to development
+    environment=os.environ.get("SENTRY_ENVIRONMENT", "development"),
+    # Send default PII (be careful in production with real user data)
+    send_default_pii=True,
+    # Enable Flask integration features
+    integrations=[],
+    # Release version tracking
+    release=os.environ.get("CI_COMMIT_TAG", os.environ.get("CI_COMMIT_SHORT_SHA", "local")),
+)
 
 app = Flask(__name__)
 

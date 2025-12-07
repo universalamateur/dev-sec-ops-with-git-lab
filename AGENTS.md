@@ -1,0 +1,122 @@
+# DevSecOps Demo App - Agent Instructions
+
+## Design Principle: KISS
+
+**Keep It Simple, Stupid** - This is a demo application for GitLab DevSecOps workshops. Prioritize clarity over sophistication.
+
+- Prefer straightforward solutions over clever ones
+- No premature optimization or speculative features
+- Three instances of duplication > one complex abstraction
+- Clear, readable code > compact, clever code
+
+## Project Context
+
+Flask security demonstration app for GitLab workshops showcasing CI/CD pipelines, security scanning (SAST, DAST, Container, Dependency, Secret Detection), and GitLab Duo AI capabilities. Contains **intentional security vulnerabilities** for educational purposes.
+
+## Tech Stack
+
+- **Backend**: Flask 3.x, Python 3.11+
+- **Database**: SQLite3 (`users.db`)
+- **Frontend**: Jinja2 templates, Bootstrap
+- **Testing**: pytest (97% coverage, 33 tests)
+- **CI/CD**: GitLab CI/CD, Buildah containers
+- **Static Site**: Flask-Frozen for GitLab Pages
+
+## Project Structure
+
+```
+app.py              # Flask routes, security demos
+templates/          # Jinja2 templates
+static/             # CSS, JS, images
+test/               # pytest tests
+freezer.py          # Static site generator
+SubComponentA/B/C/  # Microservice pipeline demos
+runBooks/           # Demo documentation
+```
+
+## Code Conventions
+
+### Python
+
+- Python 3.11+, PEP 8 style
+- Use `python3`/`pip3` (not `python`/`pip`)
+- f-strings for formatting
+- Type hints encouraged
+
+### Flask Patterns
+
+- Routes return `render_template()` or `redirect()`
+- Use `flash()` for user messages
+
+### Testing
+
+- Run: `source .venv/bin/activate && python -m pytest --cov --cov-report term`
+- Maintain 97%+ coverage
+
+### Commits
+
+Format: `<type>(<scope>): <description>`
+
+- `feat:` new feature | `fix:` bug fix | `docs:` documentation | `chore:` maintenance
+
+## Critical Rules
+
+### DO NOT FIX - Intentional Demo Vulnerabilities
+
+These exist for security scanning demonstrations:
+
+| CWE | Vulnerability | Location |
+|-----|--------------|----------|
+| CWE-78 | Command Injection | `app.py:89-91` `/admin-login` |
+| CWE-89 | SQL Injection | `app.py:175` `/check-username` |
+| CWE-22 | Path Traversal | `app.py:264` `/get-file/<filename>` |
+| CWE-79 | XSS | `/submit-contact-form` |
+
+**NEVER modify or "fix" these without explicit approval.**
+
+### Require Approval
+
+- Installing new Python packages
+- Modifying CI/CD files (`.gitlab-ci.yml`)
+- Pushing to protected branches
+- Changes to vulnerable routes
+- Database schema changes
+
+### Security Scanners
+
+Security scanners are managed via **GitLab Scan Policies**, NOT in CI YAML:
+
+- SAST, Container Scanning, Dependency Scanning, Secret Detection (via Scan Policies)
+- Flake8, SonarCloud (in `.gitlab-ci.yml`)
+
+## Common Tasks
+
+### Adding a Route
+
+1. Define in `app.py`
+2. Create template in `templates/`
+3. Add to `freezer.py` if static generation needed
+4. Add test in `test/`
+
+### Running Locally
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m flask run
+```
+
+### Generating Static Site
+
+```bash
+source .venv/bin/activate
+python3 freezer.py
+# Output: build/ directory
+```
+
+## GitLab Integration
+
+- **Project ID**: `60714849`
+- **Path**: `gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app`
+- **Pages URL**: https://gl-demo-ultimate-fsieverding.gitlab.io/devsecops-demo/devsecops-app/
+- Use GitLab MCP tools for issues/MRs, `glab` CLI for quick queries

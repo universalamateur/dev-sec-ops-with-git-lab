@@ -1,13 +1,35 @@
 instructions:
+  - name: Security Review (OWASP Top 10)
+    fileFilters:
+      - "**/*.py"
+      - "**/*.html"
+      - "**/*.js"
+    instructions: |
+      CRITICAL: This project contains INTENTIONAL vulnerabilities for demo purposes.
+
+      1. **Command Injection (CWE-78)**: Check for os.system(), subprocess with shell=True, eval().
+         - DEMO ROUTE: /admin-login uses os.popen() intentionally.
+      2. **SQL Injection (CWE-89)**: Look for string formatting in SQL queries.
+         - DEMO ROUTE: /check-username uses f-string SQL intentionally.
+      3. **Path Traversal (CWE-22)**: Check file operations for user-controlled paths.
+         - DEMO ROUTE: /get-file/<filename> allows traversal intentionally.
+      4. **XSS (CWE-79)**: Verify all user input is escaped in templates.
+         - DEMO: Contact form reflects input without sanitization.
+      5. **Sensitive Data**: Flag any hardcoded credentials, API keys, or secrets.
+
+      When reviewing: Distinguish between INTENTIONAL demo vulnerabilities (documented in app.py)
+      and ACCIDENTAL security issues that should be fixed.
+
   - name: Python Style & Quality
     fileFilters:
       - "**/*.py"
     instructions: |
       1. Ensure code is formatted with `black` and imports with `isort`.
-      2. Use `pytest` for tests and ensure coverage.
+      2. Use `pytest` for tests and ensure coverage (maintain 97%+).
       3. Follow PEP 8 guidelines and include docstrings.
       4. Use type annotations and avoid overly dynamic code.
       5. Avoid logic duplication and prefer modular functions.
+      6. Check for flake8 compliance before approving.
 
   - name: Bash Script Standards
     fileFilters:
@@ -18,3 +40,24 @@ instructions:
       3. Always quote variables and use clear, descriptive comments.
       4. Use lowercase variable names and keep functions small.
       5. Avoid complex inline substitutions or piping unless clearly needed.
+
+  - name: CI/CD Pipeline Security
+    fileFilters:
+      - "**/.gitlab-ci.yml"
+      - ".gitlab/ci/*.yml"
+    instructions: |
+      1. Never expose secrets in job logs or artifacts.
+      2. Use CI/CD variables for sensitive data, not hardcoded values.
+      3. Verify security scanners are enabled (SAST, Container, Dependency, Secret Detection).
+      4. Check that protected branches have appropriate pipeline rules.
+      5. Review any changes to FREEZER_IGNORE_ENDPOINTS in freezer.py.
+
+  - name: Container Security
+    fileFilters:
+      - "**/Dockerfile"
+      - "**/*.dockerfile"
+    instructions: |
+      1. Use specific image tags, not :latest.
+      2. Run as non-root user when possible.
+      3. Minimize attack surface (multi-stage builds, minimal base images).
+      4. NOTE: This demo Dockerfile has INTENTIONAL issues for container scanning demo.
