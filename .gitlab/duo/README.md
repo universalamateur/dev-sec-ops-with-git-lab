@@ -58,8 +58,9 @@ source .env && source .venv/bin/activate && flask run
 ```
 
 Required variables in `.env`:
-- `CONTEXT7_API_KEY` - Library documentation (https://context7.com/dashboard)
-- `SONARQUBE_TOKEN` - Code quality (https://sonarcloud.io/account/security)
+
+- `CONTEXT7_API_KEY` - Library documentation (<https://context7.com/dashboard>)
+- `SONARQUBE_TOKEN` - Code quality (<https://sonarcloud.io/account/security>)
 - `SENTRY_DSN` - Error monitoring (pre-configured)
 
 See `.env` file for all available options.
@@ -74,6 +75,7 @@ All npm-based MCP servers use pinned versions for stability:
 | `@modelcontextprotocol/server-memory` | 2025.11.25 | Quarterly review |
 
 **Update Process**:
+
 1. Check for updates: `npm outdated -g @upstash/context7-mcp`
 2. Test in development first
 3. Update version in `mcp.json`
@@ -98,6 +100,7 @@ MCP tools require approval before use. Configuration options:
 ### View MCP Server Status
 
 In VS Code/VSCodium:
+
 1. Open Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`)
 2. Run: `GitLab: Show MCP Dashboard`
 
@@ -133,6 +136,7 @@ MCP tools are automatically available during workflow execution. The agent will 
 ## Adding New Servers
 
 1. Add configuration to `mcp.json`:
+
    ```json
    "server-name": {
      "type": "stdio|http|sse",
@@ -155,48 +159,98 @@ MCP tools are automatically available during workflow execution. The agent will 
 - ❌ Never commit API keys or tokens
 - ❌ Avoid `approvedTools: true` for external services
 
-## MCP Server Health Check Prompt
+## MCP Server Health Check Prompts
 
-Use this prompt with Claude Code or GitLab Duo to audit all active MCP servers:
+These prompts work with **any project** - they auto-discover all active MCP servers without reading config files.
 
-```
-Discover and test all active MCP servers. For each server:
+### Comprehensive Health Check
 
-1. **Identify**: List server name and all available tools with brief descriptions
-2. **Test**: Execute a safe, read-only test call for each tool (minimal parameters)
-3. **Measure**: Note response time and success/failure status
+Use this prompt with Claude Code or GitLab Duo for a full audit:
 
-Generate a status report in this format:
+````prompt
+Perform a comprehensive health check of all active MCP servers.
 
-## MCP Server Status Report
+## Discovery Phase
+1. Enumerate ALL available MCP tools from your current session
+2. Group tools by their server prefix (e.g., mcp__GitLab-Unofficial__, mcp__memory__, mcp__context7__)
+3. For each server, list all available tools with their parameter signatures
 
-| Server | Tools | Status | Response Time |
-|--------|-------|--------|---------------|
+## Testing Phase
+For each discovered server, execute safe READ-ONLY test calls:
 
-### Detailed Results
+### Test Strategy by Server Type:
+- **GitLab/GitHub**: get_user (no params), list_projects (limit: 1)
+- **Jira/Atlassian**: getAccessibleAtlassianResources, getVisibleJiraProjects
+- **Memory/Knowledge**: read_graph, list_projects, search_nodes (query: "test")
+- **Context7**: resolve-library-id (libraryName: "react")
+- **Sentry**: get_project (if project known)
+- **File/Desktop**: list_directory or get_config
+- **Generic**: Try parameter-less tools first, then minimal-parameter variants
 
-For each server:
-- **Server**: [name]
-- **Tools**: [tool_name - description]
-- **Test Results**: [tool → success/fail (time)]
+### For Each Tool Test:
+- Record: tool name, parameters used, success/failure, response time, error message (if any)
+- Skip tools that require write operations (create_, update_, delete_, edit_, write_)
 
-### Issues Found
-- List any failures, timeouts, or warnings
+## Report Format
+
+Generate this exact format:
+
+# MCP Server Health Check Report
+**Generated**: [timestamp]
+**Environment**: [project name if detectable]
+
+## Summary
+| Server | Tools Available | Tools Tested | Passed | Failed | Status |
+|--------|-----------------|--------------|--------|--------|--------|
+
+## Detailed Results
+
+### [Server Name]
+**Connection**: ✅ Connected / ❌ Disconnected
+**Tools**: [count]
+
+| Tool | Test Call | Result | Time | Notes |
+|------|-----------|--------|------|-------|
+
+### Issues Detected
+- List specific failures with error messages
+- Note any timeouts (>5s response time)
+- Flag authentication issues
 
 ### Recommendations
-- Suggested fixes for any problems detected
+- Actionable fixes for each issue
+- Missing environment variables
+- Server configuration problems
 
-IMPORTANT: Use only non-destructive read operations. Do not create, modify, or delete any data.
+---
+CRITICAL RULES:
+- NEVER execute create, update, delete, write, or mutation operations
+- Use minimal/empty parameters where possible
+- If a tool requires specific IDs, skip it or note "requires project context"
+- Continue testing other servers if one fails
+````
+
+### Quick Health Check
+
+For a rapid status overview:
+
+```
+Quick MCP health check: List all mcp__* tools grouped by server.
+For each server, run ONE safe read-only call and report:
+| Server | Tool Count | Test Result | Notes |
+Summarize: total servers, working, failed, and top issues.
 ```
 
-### Quick Health Check (Minimal)
+### Single Server Deep Dive
 
-For a faster check, use this condensed prompt:
+Test a specific server thoroughly:
 
 ```
-List all MCP servers with their tools. Test each with a safe read-only call.
-Output: | Server | Tools Count | Status | Notes |
-Then summarize: working, failed, recommendations.
+Deep dive health check for [SERVER_NAME] MCP server.
+1. List ALL tools for this server with descriptions
+2. Test each read-only tool with example calls
+3. Report: tool coverage, response times, any errors
+4. Suggest optimal tool combinations for common tasks
 ```
 
 ## Related Documentation
