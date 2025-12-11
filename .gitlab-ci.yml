@@ -376,7 +376,7 @@ image:build:
 vanilla:build-job:
   stage: '🛠 build'
   needs: []
-  image: "python:latest"
+  image: "python:3.11"  # Pinned to 3.11 for Pillow 10.0.0 compatibility (CVE demo)
   interruptible: true
   cache:
     key: "pip-${CI_COMMIT_REF_SLUG}"

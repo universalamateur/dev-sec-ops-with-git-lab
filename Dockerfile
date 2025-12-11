@@ -1,5 +1,6 @@
 # Use an official Python runtime as a parent image
-FROM python:3.8-slim-bullseye
+# Using Python 3.11 for compatibility with pytest-cov>=6.0.0 and Pillow 10.0.0 (CVE demo)
+FROM python:3.11-slim-bullseye
 
 # Set the working directory in the container
 WORKDIR /app
