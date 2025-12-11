@@ -62,6 +62,21 @@ variables:
   RUNNER_GENERATE_ARTIFACTS_METADATA: "true"
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   CS_IMAGE_NAME: "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+
+  # ==========================================================================
+  # Security Scanner Configuration
+  # ==========================================================================
+  # Dependency Scanning - Enable Static Reachability Analysis
+  DS_EXCLUDED_PATHS: "spec, test, tests, tmp, .venv, build, public"
+
+  # Container Scanning - Dockerfile path for remediation suggestions
+  CS_DOCKERFILE_PATH: "Dockerfile"
+
+  # SAST Configuration
+  SAST_EXCLUDED_PATHS: "spec, test, tests, tmp, .venv, build, public"
+
+  # Secret Detection Configuration
+  SECRET_DETECTION_EXCLUDED_PATHS: "spec, test, tests, tmp, .venv, build, public"
   MANUAL_PIPELINE_TYPE:
     description: "Select which job to execute"
     value: None
@@ -116,38 +131,44 @@ variables:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 # ==========================================================================
-# 6. includes
+# 6. INCLUDES
 # ==========================================================================
 include:
- # Dependency scanning
- # - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0.6.0
- #   inputs:
- #     log_level: debug
- #     stage: '❄️ Security'
-# Code quality scanning for static analysis
-#  - component: $CI_SERVER_FQDN/components/code-quality-oss/codequality-os-scanners-integration/pylint@1.1.1
-#    inputs:
-#      stage: '🚂 test'
+  # -------------------------------------------------------------------------
+  # Code Quality
+  # -------------------------------------------------------------------------
   - component: $CI_SERVER_FQDN/components/code-quality-oss/codequality-os-scanners-integration/flake8@1.1.1
     inputs:
       stage: '🚂 test'
-# API Fuzzing for security testing (requires OpenAPI spec)
-#  - template: API-Fuzzing.gitlab-ci.yml
-# Container scanning for vulnerabilities
-#  - component: $CI_SERVER_FQDN/components/container-scanning/container-scanning@5.0.1
-#    inputs:
-#      stage: '❄️ Security'
-#      cs_image: $CS_IMAGE_NAME
-# Secret in Pipeline scanning
-#  - component: $CI_SERVER_FQDN/components/secret-detection/secret-detection@2.0.0
-#    inputs:
-#      stage : '❄️ Security'
-# SAST in Pipeline scanning
-#  - component: $CI_SERVER_FQDN/components/sast/sast@3.0.0
-#    inputs:
-#      run_advanced_sast: true
-#      include_experimental: true
-#      stage: '❄️ Security'
+
+  # -------------------------------------------------------------------------
+  # Security Scanning Templates
+  # -------------------------------------------------------------------------
+  # These templates use CI variables for GitLab host portability.
+  # Project can be forked to other GitLab instances without modification.
+  # -------------------------------------------------------------------------
+
+  # Dependency Scanning with Static Reachability Analysis (v2 template)
+  # Detects: urllib3 (CVE-2021-33503), Pillow (CVE-2023-44271), PyYAML (CVE-2020-14343)
+  # Static Reachability: Shows which vulnerable packages are actually imported
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+
+  # Container Scanning - Scans built Docker images for OS and language vulnerabilities
+  # Uses CS_IMAGE_NAME variable (set in workflow rules and global variables)
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+
+  # SAST - Static Application Security Testing (Semgrep-based)
+  # Detects: CWE-78 (Command Injection), CWE-89 (SQL Injection),
+  #          CWE-22 (Path Traversal), CWE-79 (XSS)
+  - template: Jobs/SAST.gitlab-ci.yml
+
+  # Secret Detection - Finds hardcoded credentials and API keys
+  # Detects: CWE-798 (Hardcoded AWS credentials in app.py:17-19)
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+  # -------------------------------------------------------------------------
+  # Conditional Pipeline Includes
+  # -------------------------------------------------------------------------
   - rules:
       - if: $CI_PIPELINE_SOURCE != "web" && $MANUAL_PIPELINE_TYPE == "None"
     local: .gitlab/ci/none.yml
@@ -161,12 +182,38 @@ include:
       - if: $MANUAL_PIPELINE_TYPE == "Run IaC project"
     local: .gitlab/ci/iac.yml
 
-# Overwriting needs for CS
-#container_scanning:
-#  needs: [image:build]
+# ==========================================================================
+# 7. SECURITY SCANNER OVERRIDES
+# ==========================================================================
+# Override default template settings to use our custom stages and dependencies
+# Templates default to 'test' stage - we move them to '❄️ Security' stage
+
+# Dependency Scanning - Python analyzer override
+gemnasium-python-dependency_scanning:
+  stage: '❄️ Security'
+  needs: []
+
+# Container Scanning - Must wait for image:build to complete
+container_scanning:
+  stage: '❄️ Security'
+  needs:
+    - job: image:build
+      artifacts: false
+  variables:
+    CS_IMAGE: $CS_IMAGE_NAME
+
+# SAST - Semgrep analyzer override
+semgrep-sast:
+  stage: '❄️ Security'
+  needs: []
+
+# Secret Detection override
+secret_detection:
+  stage: '❄️ Security'
+  needs: []
 
 # ==========================================================================
-# 6. MERGE REQUEST QUALITY GATE
+# 8. MERGE REQUEST QUALITY GATE
 # ==========================================================================
 # Job: Polls the GitLab API for detailed merge status
 # Purpose: Ensures MR is mergeable before proceeding with pipeline

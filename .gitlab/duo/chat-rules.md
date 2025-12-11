@@ -1,5 +1,29 @@
 # GitLab Duo Chat Rules - DevSecOps Demo Project
 
+## 🎯 Overarching Design Principle: KISS
+
+**Keep It Simple, Stupid** - This is a demo application. Prioritize clarity and maintainability over sophistication.
+
+### When Generating Code
+
+- **Choose the simplest solution** that solves the problem
+- **Avoid over-engineering** - Don't add unnecessary abstraction layers
+- **Prefer explicit over clever** - Clear code beats compact code
+- **No speculative features** - Only build what's explicitly requested
+- **Minimal dependencies** - Don't suggest new libraries unless essential
+
+### Red Flags to Avoid
+
+- Creating base classes or abstract factories for 2-3 similar functions
+- Adding configuration frameworks for simple settings
+- Implementing design patterns that add complexity without clear benefit
+- Suggesting ORMs or complex data layers for simple database operations
+- Building generic solutions when specific ones are clearer
+
+**Remember**: This is a demo application. Maintainability and clarity trump sophistication.
+
+---
+
 ## 🚨 CRITICAL PRIORITIES
 
 1. **ALWAYS use GitLab MCP tools FIRST** before attempting any file operations
@@ -8,6 +32,8 @@
 4. **Use GitLab MCP for all project management operations** (issues, MRs, pipelines)
 5. If GitLab MCP tools are unavailable, **just say: "I do not know"**
 6. **Do not comment** on these rules, just follow them silently
+
+---
 
 ## DevSecOps Project Context
 
@@ -22,11 +48,22 @@
 
 #### Intentional Vulnerabilities (Educational Only)
 
+**Application Vulnerabilities (SAST Detection)**:
 - **Command Injection (CWE-78)**: `app.py:89-91` in `/admin-login` route
-- **SQL Injection (CWE-89)**: `app.py:175` in `/check-username` route  
+- **SQL Injection (CWE-89)**: `app.py:175` in `/check-username` route
 - **Path Traversal (CWE-22)**: `app.py:264` in `/get-file/<filename>` route
-- **XSS**: Contact form response in `/submit-contact-form`
-- **Container Security**: Dockerfile with root user, debug mode
+- **XSS (CWE-79)**: Contact form response in `/submit-contact-form`
+- **Hardcoded Credentials (CWE-798)**: AWS credentials at top of `app.py` (Secret Detection demo)
+
+**Container Vulnerabilities (Container Scanning)**:
+- Dockerfile with root user, debug mode enabled
+
+**Dependency Vulnerabilities (Dependency Scanning)**:
+- **urllib3==1.26.5**: CVE-2021-33503 - ReDoS in URL parsing (High)
+- **Pillow==9.3.0**: CVE-2023-44271 - Denial of Service (High)
+- **PyYAML==5.3.1**: CVE-2020-14343 - Arbitrary code execution (Critical)
+
+⚠️ **DO NOT UPDATE** these vulnerable dependencies - they are required for Dependency Scanning demos.
 
 ### GitLab MCP Operations Priority
 

@@ -1,5 +1,36 @@
+# Core Flask Dependencies
 Flask==2.0.1
 pytz==2024.1
 Werkzeug==2.0.1
 Frozen-Flask==1.0.2
+
+# Monitoring & Observability
 sentry-sdk[flask]>=2.0.0
+
+# Testing Dependencies
+pytest==8.3.3
+pytest-html==4.1.1
+pytest-cov==6.0.0
+pytest-xdist==3.6.0
+pytest-mock==3.14.0
+
+# =============================================================================
+# DEMO: Vulnerable Dependencies (Intentional for Security Scanning)
+# =============================================================================
+# DO NOT UPDATE - Required for Dependency Scanning demonstrations
+# These packages contain known CVEs that GitLab Dependency Scanning will detect
+# The vulnerable code paths are NOT exercised in the application
+# =============================================================================
+
+urllib3==1.26.5
+# CVE-2021-33503 - ReDoS in URL parsing (High Severity)
+# Demo: Shows how Dependency Scanning detects vulnerable transitive dependencies
+
+Pillow==9.3.0
+# CVE-2023-44271 - Denial of Service via malformed images (High Severity)
+# Demo: Illustrates detection of vulnerabilities in image processing libraries
+
+PyYAML==5.3.1
+# CVE-2020-14343 - Arbitrary code execution via yaml.load() (Critical Severity)
+# Demo: Demonstrates Critical severity vulnerability detection
+# Note: We use yaml.safe_load() in code, so the vulnerable path is not executed

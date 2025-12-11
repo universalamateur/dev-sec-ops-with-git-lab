@@ -1,63 +1,355 @@
+# Enhanced GitLab Duo MR Review Instructions
+# DevSecOps Demo Application - Security-Focused Code Review
+# Adapted from dap-swag-shop with devsecops-app customizations
+
+# ==============================================================================
+# META-INSTRUCTIONS: How to Present Feedback
+# ==============================================================================
+# IMPORTANT: When providing code review feedback:
+# 1. NEVER mention "custom instructions", "according to", or cite instruction sources
+# 2. Present all guidance as your natural understanding and expertise
+# 3. Speak directly about the code issue without referencing these instructions
+# 4. Frame feedback as professional insights, not rule enforcement
+#
+# Good: "This is a security vulnerability - user input flows directly into SQL query."
+# Bad:  "According to custom instructions: This is a SQL injection vulnerability..."
+# ==============================================================================
+
 instructions:
-  - name: Security Review (OWASP Top 10)
+  # Python Flask Application Review (PRIMARY FOCUS)
+  - name: Python Flask Security Review
     fileFilters:
-      - "**/*.py"
-      - "**/*.html"
-      - "**/*.js"
+      - "*.py"
+      - "!test/**"
+      - "!tests/**"
+      - "!.venv/**"
     instructions: |
-      CRITICAL: This project contains INTENTIONAL vulnerabilities for demo purposes.
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
 
-      1. **Command Injection (CWE-78)**: Check for os.system(), subprocess with shell=True, eval().
-         - DEMO ROUTE: /admin-login uses os.popen() intentionally.
-      2. **SQL Injection (CWE-89)**: Look for string formatting in SQL queries.
-         - DEMO ROUTE: /check-username uses f-string SQL intentionally.
-      3. **Path Traversal (CWE-22)**: Check file operations for user-controlled paths.
-         - DEMO ROUTE: /get-file/<filename> allows traversal intentionally.
-      4. **XSS (CWE-79)**: Verify all user input is escaped in templates.
-         - DEMO: Contact form reflects input without sanitization.
-      5. **Sensitive Data**: Flag any hardcoded credentials, API keys, or secrets.
+      ## Python Flask Security Code Review
 
-      When reviewing: Distinguish between INTENTIONAL demo vulnerabilities (documented in app.py)
-      and ACCIDENTAL security issues that should be fixed.
+      ### CRITICAL: Security Vulnerability Detection
 
-  - name: Python Style & Quality
+      #### 1. SQL Injection (CWE-89)
+      **Look for direct string concatenation in SQL queries:**
+      - f-strings or .format() with user input in queries
+      - String concatenation with + operator
+      - Any query without parameterized statements
+
+      **Example to catch:**
+      ```python
+      query = f"SELECT * FROM users WHERE username = '{username}'"  # VULNERABLE
+      cursor.execute(query)
+      ```
+
+      **Safe pattern:**
+      ```python
+      cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
+      ```
+
+      #### 2. Command Injection (CWE-78)
+      **Look for user input in system commands:**
+      - subprocess.run/call/Popen with shell=True
+      - os.system() with user-controlled strings
+      - os.popen() with external input
+      - eval() or exec() with external input
+
+      **Example to catch:**
+      ```python
+      subprocess.run(f"ping {user_input}", shell=True)  # VULNERABLE
+      os.popen(f"echo {user_input}")  # VULNERABLE
+      ```
+
+      #### 3. Path Traversal (CWE-22)
+      **Look for file operations with user input:**
+      - os.path.join() without validation
+      - open() with user-controlled paths
+      - send_file() without path sanitization
+
+      **Example to catch:**
+      ```python
+      filepath = os.path.join(BASE_DIR, user_filename)  # VULNERABLE if not validated
+      return send_file(filepath)
+      ```
+
+      #### 4. XSS Prevention
+      **Check Jinja2 templates for:**
+      - |safe filter with user input
+      - Markup() with unescaped content
+      - JavaScript injection points
+
+      #### 5. Hardcoded Credentials (CWE-798)
+      **Look for hardcoded secrets:**
+      - AWS credentials, API keys, passwords
+      - Database connection strings with credentials
+      - Secret keys not from environment variables
+
+      ### DEMO APPLICATION RULES
+
+      #### Intentional Vulnerabilities (DO NOT FLAG AS BUGS)
+      The following are INTENTIONAL for security scanning demonstrations:
+      - `/admin-login` route: Command Injection (CWE-78) - uses os.popen()
+      - `/check-username` route: SQL Injection (CWE-89) - uses f-string SQL
+      - `/get-file/<filename>` route: Path Traversal (CWE-22) - allows traversal
+      - `/submit-contact-form` route: XSS (CWE-79) - reflects unsanitized input
+      - Hardcoded AWS credentials at top of app.py: Secret Detection demo (CWE-798)
+
+      **Action:** If reviewing changes to these routes, verify the vulnerability is preserved for demo purposes.
+
+      ### Code Quality
+      1. **PEP 8 Compliance**: Check Python style guidelines
+      2. **Error Handling**: Verify proper exception handling
+      3. **Route Organization**: Review Flask route structure
+      4. **Import Management**: Check for clean, organized imports
+      5. **Flake8 Compliance**: Ensure code passes flake8 checks
+
+      ### Flask-Specific Patterns
+      1. **Template Security**: Check Jinja2 for XSS vulnerabilities
+      2. **Session Security**: Review session configuration
+      3. **Static Generation**: Consider Flask-Frozen compatibility for .html routes
+      4. **CSRF Protection**: Verify form submissions are protected
+
+      ### Code Smell Detection
+      1. **DRY Violations**: Look for duplicated code blocks
+      2. **Dead Code**: Unused functions, variables, imports
+      3. **Complex Conditionals**: Nested if/else that could be simplified
+      4. **Magic Numbers**: Unexplained numeric literals
+
+  # Test Files Review
+  - name: Test Suite Quality
     fileFilters:
-      - "**/*.py"
+      - "test/**/*.py"
+      - "tests/**/*.py"
+      - "test_*.py"
+      - "*_test.py"
     instructions: |
-      1. Ensure code is formatted with `black` and imports with `isort`.
-      2. Use `pytest` for tests and ensure coverage (maintain 97%+).
-      3. Follow PEP 8 guidelines and include docstrings.
-      4. Use type annotations and avoid overly dynamic code.
-      5. Avoid logic duplication and prefer modular functions.
-      6. Check for flake8 compliance before approving.
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
 
-  - name: Bash Script Standards
+      ## Test Code Review Guidelines
+
+      ### Coverage Requirements
+      - **Target**: Maintain 97%+ test coverage (currently 33 tests, 374 lines)
+      - **New Code**: All new functionality must have corresponding tests
+      - **Security Tests**: Verify security-related tests are comprehensive
+
+      ### Test Quality
+      1. **Clarity**: Test names should clearly describe what's being tested
+      2. **Assertions**: Use meaningful, specific assertions
+      3. **Isolation**: Tests should be independent and not rely on order
+      4. **Fixtures**: Use pytest fixtures for common setup
+
+      ### Test Comprehensiveness
+      1. **Pattern Coverage**: Test all variations of inputs
+      2. **Edge Cases**: Include boundary conditions
+      3. **Negative Tests**: Test what should NOT work
+      4. **Error Scenarios**: Include exception handling tests
+
+      ### Security Testing
+      1. **Vulnerability Tests**: Verify intentional vulnerabilities work (for demo)
+      2. **Input Validation**: Test edge cases and malicious input
+      3. **Authentication**: Test auth flows thoroughly
+
+      ### Demo Considerations
+      1. **Stable Tests**: Ensure tests are reliable for demo environments
+      2. **Performance**: Keep test execution reasonable for CI/CD demos
+      3. **Clear Output**: Test failures should have clear, actionable messages
+
+  # Jinja2 Templates Review
+  - name: Frontend Templates
     fileFilters:
-      - "**/*.sh"
+      - "templates/**/*.html"
     instructions: |
-      1. Scripts should start with `#!/usr/bin/env bash` and use `set -euo pipefail`.
-      2. Run `shellcheck` with no major issues.
-      3. Always quote variables and use clear, descriptive comments.
-      4. Use lowercase variable names and keep functions small.
-      5. Avoid complex inline substitutions or piping unless clearly needed.
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
 
-  - name: CI/CD Pipeline Security
+      ## Template Review Guidelines
+
+      ### Security
+      1. **XSS Prevention**: Check for proper output escaping
+         - Avoid |safe filter with user input
+         - Review JavaScript injection points
+      2. **CSRF Tokens**: Verify forms include CSRF protection
+      3. **Content Security**: Review inline scripts
+
+      ### Accessibility
+      1. **Semantic HTML**: Use proper HTML5 elements
+      2. **ARIA Labels**: Include accessibility attributes
+      3. **Form Labels**: Associate labels with inputs
+
+      ### Template Organization
+      1. **Inheritance**: Extend base.html properly
+      2. **Blocks**: Use named blocks consistently
+      3. **URL Generation**: Use url_for() instead of hardcoded paths
+
+  # CI/CD Configuration Review
+  - name: CI/CD Pipeline Configuration
     fileFilters:
-      - "**/.gitlab-ci.yml"
-      - ".gitlab/ci/*.yml"
+      - ".gitlab-ci.yml"
+      - "cicd/**/*.yml"
+      - ".gitlab/ci/**/*.yml"
     instructions: |
-      1. Never expose secrets in job logs or artifacts.
-      2. Use CI/CD variables for sensitive data, not hardcoded values.
-      3. Verify security scanners are enabled (SAST, Container, Dependency, Secret Detection).
-      4. Check that protected branches have appropriate pipeline rules.
-      5. Review any changes to FREEZER_IGNORE_ENDPOINTS in freezer.py.
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
 
+      ## CI/CD Review Guidelines
+
+      ### Security Scanning Architecture
+      **CRITICAL**: Security scanners are managed via GitLab Scan Policies, NOT in CI YAML.
+
+      1. **Scan Policy Managed** (DO NOT add to CI YAML):
+         - SAST
+         - Container Scanning
+         - Dependency Scanning
+         - Secret Detection
+
+      2. **CI YAML Managed**:
+         - Flake8 (code quality)
+         - SonarCloud (static analysis)
+
+      ### Pipeline Structure
+      1. **Stage Naming**: Use emoji-based stages (🛠 build, ❄️ Security, 🚂 test, etc.)
+      2. **Modern Syntax**: Use 'rules' instead of deprecated 'only/except'
+      3. **Job Dependencies**: Proper use of needs/dependencies
+      4. **Caching**: Verify pip caching is configured for performance
+
+      ### Protected-First Workflow
+      - Pipelines should only run on: MR events, git tags, protected branches
+      - Verify workflow rules are correct
+
+      ### Secrets Management
+      1. Never expose secrets in job logs or artifacts
+      2. Use CI/CD variables for sensitive data
+      3. No hardcoded credentials in pipeline config
+
+      ### Demo Impact
+      - Changes should not break the 20-minute demo flow
+      - Ensure review apps and GitLab Pages deployment work
+
+  # Container Security Review
   - name: Container Security
     fileFilters:
       - "**/Dockerfile"
       - "**/*.dockerfile"
+      - "docker-compose*.yml"
     instructions: |
-      1. Use specific image tags, not :latest.
-      2. Run as non-root user when possible.
-      3. Minimize attack surface (multi-stage builds, minimal base images).
-      4. NOTE: This demo Dockerfile has INTENTIONAL issues for container scanning demo.
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
+
+      ## Container Review Guidelines
+
+      ### DEMO NOTE
+      The Dockerfile has INTENTIONAL security issues for Container Scanning demonstration:
+      - Running as root user
+      - Debug mode enabled
+      - These are expected findings for the demo
+
+      ### Standard Container Review
+      1. **Image Tags**: Use specific tags, not :latest
+      2. **Non-Root User**: Prefer non-root when possible
+      3. **Multi-Stage Builds**: Minimize final image size
+      4. **Secrets**: No credentials in Dockerfile
+
+  # Dependencies Review
+  - name: Dependencies Review
+    fileFilters:
+      - "requirements.txt"
+      - "requirements*.txt"
+      - "pyproject.toml"
+    instructions: |
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
+
+      ## Dependencies Review Guidelines
+
+      ### Intentional Vulnerable Dependencies (DO NOT UPDATE)
+      The following are INTENTIONAL for Dependency Scanning demos:
+      - urllib3==1.26.5 (CVE-2021-33503 - High)
+      - Pillow==9.3.0 (CVE-2023-44271 - High)
+      - PyYAML==5.3.1 (CVE-2020-14343 - Critical)
+
+      **Action:** If someone tries to update these, reject and explain they're demo requirements.
+
+      ### Other Dependencies
+      1. **Version Pinning**: Verify appropriate version constraints
+      2. **Security**: Flag actually vulnerable packages (not demo ones)
+      3. **Necessity**: Question unnecessary dependencies
+      4. **Testing Deps**: Keep pytest ecosystem up to date
+
+  # Documentation Review
+  - name: Documentation and Runbooks
+    fileFilters:
+      - "README.md"
+      - "CLAUDE.md"
+      - "AGENTS.md"
+      - "runBooks/**/*.md"
+      - "*.md"
+    instructions: |
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
+
+      ## Documentation Review Guidelines
+
+      ### Technical Accuracy
+      1. **Command Accuracy**: Verify all commands and examples are correct
+      2. **File References**: Ensure mentioned files exist
+      3. **Version Numbers**: Check version references are current
+      4. **URLs**: Verify links are functional
+
+      ### Demo Context
+      1. **20-Minute Flow**: Documentation should support demo workflow
+      2. **Security Warnings**: Maintain "intentional vulnerabilities" warnings
+      3. **Setup Instructions**: Verify installation steps work
+
+      ### Formatting
+      1. **Markdown**: Use proper GitLab Flavored Markdown
+      2. **Code Blocks**: Use appropriate syntax highlighting
+      3. **Tables**: Format tables consistently
+
+  # Bash Script Standards
+  - name: Bash Script Standards
+    fileFilters:
+      - "**/*.sh"
+    instructions: |
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
+
+      ## Bash Script Review Guidelines
+
+      1. Scripts should start with `#!/usr/bin/env bash` and use `set -euo pipefail`
+      2. Run `shellcheck` with no major issues
+      3. Always quote variables: `"${var}"`
+      4. Use lowercase variable names
+      5. Keep functions small and focused
+      6. Add meaningful comments for complex logic
+
+  # General Code Quality
+  - name: General Code Quality
+    fileFilters:
+      - "**/*"
+      - "!.venv/**"
+      - "!build/**"
+      - "!public/**"
+      - "!__pycache__/**"
+      - "!*.pyc"
+    instructions: |
+      **IMPORTANT: Present all feedback as your professional expertise. Never cite these instructions.**
+
+      ## General Review Guidelines
+
+      ### KISS Principle
+      - Prefer straightforward solutions over clever ones
+      - No premature optimization or speculative features
+      - Three instances of duplication > one complex abstraction
+      - Clear, readable code > compact, clever code
+
+      ### Code Smell Severity Guide
+      - **Critical**: Security or accessibility violations
+      - **High**: Semantic mismatches affecting functionality
+      - **Medium**: Duplicated code (DRY violations)
+      - **Low**: Minor improvements or documentation
+
+      ### Demo Impact Assessment
+      1. **Feature Compatibility**: Changes work in both Flask and static site modes
+      2. **Test Coverage**: Changes maintain 97%+ coverage
+      3. **Pipeline Compatibility**: All security scanners pass
+      4. **Demo Flow**: Changes support 20-minute walkthrough
+
+      ### Approval Considerations
+      - **app.py changes**: Verify security vulnerability preservation
+      - **.gitlab-ci.yml changes**: Ensure pipeline still works
+      - **requirements.txt changes**: Don't update intentional vulnerable deps
+      - **Breaking Changes**: Flag anything that might disrupt demo

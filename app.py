@@ -6,6 +6,18 @@ Flask-based web application demonstrating security vulnerabilities for education
 Includes intentional vulnerabilities for GitLab security scanning demonstrations.
 """
 
+# =============================================================================
+# ⚠️ INTENTIONAL VULNERABILITY - CWE-798: Hardcoded Credentials
+# =============================================================================
+# These are demo-safe FAKE AWS credentials for GitLab Secret Detection demo.
+# AWS example credentials are publicly documented and will NOT work with AWS.
+# DO NOT replace with real credentials - this is for security scanning demos only.
+# Detection: GitLab Secret Detection scanner will flag these as hardcoded secrets.
+# =============================================================================
+AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+AWS_SECRET_ACCESS_KEY = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+AWS_REGION = "us-west-2"
+
 import datetime
 import os
 import sqlite3
@@ -17,6 +29,29 @@ from urllib.parse import unquote
 import sentry_sdk
 from flask import Flask, request, render_template, redirect, url_for, flash, send_file, session
 import pytz
+
+# =============================================================================
+# Vulnerable Dependencies (Intentional for Dependency Scanning demo)
+# =============================================================================
+# These packages are listed in requirements.txt with known CVEs.
+# GitLab Dependency Scanning will detect these vulnerabilities.
+# The vulnerable code paths are NOT executed in this application.
+# Imports are optional - app works without them installed locally.
+# =============================================================================
+try:
+    import urllib3  # CVE-2021-33503 - ReDoS in URL parsing (High)
+except ImportError:
+    urllib3 = None
+
+try:
+    import PIL  # CVE-2023-44271 - Denial of Service (High)
+except ImportError:
+    PIL = None
+
+try:
+    import yaml  # CVE-2020-14343 - Arbitrary code execution (Critical)
+except ImportError:
+    yaml = None
 
 # Initialize Sentry for error monitoring and APM
 # DSN is loaded from environment variable for security, with fallback for development

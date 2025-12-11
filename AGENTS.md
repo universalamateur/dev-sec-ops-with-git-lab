@@ -65,12 +65,28 @@ Format: `<type>(<scope>): <description>`
 
 These exist for security scanning demonstrations:
 
+#### Application Vulnerabilities (SAST Detection)
+
 | CWE | Vulnerability | Location |
 |-----|--------------|----------|
-| CWE-78 | Command Injection | `app.py:89-91` `/admin-login` |
-| CWE-89 | SQL Injection | `app.py:175` `/check-username` |
-| CWE-22 | Path Traversal | `app.py:264` `/get-file/<filename>` |
+| CWE-78 | Command Injection | `app.py` `/admin-login` |
+| CWE-89 | SQL Injection | `app.py` `/check-username` |
+| CWE-22 | Path Traversal | `app.py` `/get-file/<filename>` |
 | CWE-79 | XSS | `/submit-contact-form` |
+| CWE-798 | Hardcoded Credentials | `app.py:17-19` (AWS credentials) |
+
+#### Dependency Vulnerabilities (Dependency Scanning)
+
+| Package | CVE | Severity |
+|---------|-----|----------|
+| urllib3==1.26.5 | CVE-2021-33503 | High |
+| Pillow==9.3.0 | CVE-2023-44271 | High |
+| PyYAML==5.3.1 | CVE-2020-14343 | Critical |
+
+#### Container Vulnerabilities (Container Scanning)
+
+- Dockerfile running as root user
+- Debug mode enabled
 
 **NEVER modify or "fix" these without explicit approval.**
 
@@ -81,13 +97,16 @@ These exist for security scanning demonstrations:
 - Pushing to protected branches
 - Changes to vulnerable routes
 - Database schema changes
+- Updating vulnerable dependencies in `requirements.txt`
 
 ### Security Scanners
 
-Security scanners are managed via **GitLab Scan Policies**, NOT in CI YAML:
+Security scanners are configured via **GitLab CI Templates** in `.gitlab-ci.yml`:
 
-- SAST, Container Scanning, Dependency Scanning, Secret Detection (via Scan Policies)
-- Flake8, SonarCloud (in `.gitlab-ci.yml`)
+- **Templates**: SAST, Container Scanning, Dependency Scanning, Secret Detection
+- **Code Quality**: Flake8 (component), SonarCloud (custom job)
+- **Stage**: All run in `❄️ Security` stage
+- **Static Reachability**: Enabled for dependency scanning (Python, JS, Java)
 
 ## Common Tasks
 
