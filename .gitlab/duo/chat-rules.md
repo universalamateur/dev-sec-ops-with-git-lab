@@ -59,8 +59,8 @@
 - Dockerfile with root user, debug mode enabled
 
 **Dependency Vulnerabilities (Dependency Scanning)**:
-- **urllib3==1.26.5**: CVE-2021-33503 - ReDoS in URL parsing (High)
-- **Pillow==9.3.0**: CVE-2023-44271 - Denial of Service (High)
+- **urllib3==1.26.11**: CVE-2023-43804 - Cookie header leak (Medium), CVE-2025-66418 - DoS (High)
+- **Pillow==10.0.0**: CVE-2023-50447 - Arbitrary Code Execution (Critical)
 - **PyYAML==5.3.1**: CVE-2020-14343 - Arbitrary code execution (Critical)
 
 ⚠️ **DO NOT UPDATE** these vulnerable dependencies - they are required for Dependency Scanning demos.

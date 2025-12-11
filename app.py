@@ -39,12 +39,12 @@ import pytz
 # Imports are optional - app works without them installed locally.
 # =============================================================================
 try:
-    import urllib3  # CVE-2021-33503 - ReDoS in URL parsing (High)
+    import urllib3  # CVE-2023-43804 - Cookie header leak, CVE-2025-66418 - DoS
 except ImportError:
     urllib3 = None
 
 try:
-    import PIL  # CVE-2023-44271 - Denial of Service (High)
+    import PIL  # CVE-2023-50447 - Arbitrary Code Execution (Critical)
 except ImportError:
     PIL = None
 

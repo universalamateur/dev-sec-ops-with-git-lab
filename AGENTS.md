@@ -79,8 +79,8 @@ These exist for security scanning demonstrations:
 
 | Package | CVE | Severity |
 |---------|-----|----------|
-| urllib3==1.26.5 | CVE-2021-33503 | High |
-| Pillow==9.3.0 | CVE-2023-44271 | High |
+| urllib3==1.26.11 | CVE-2023-43804, CVE-2025-66418 | Medium/High |
+| Pillow==10.0.0 | CVE-2023-50447 | Critical |
 | PyYAML==5.3.1 | CVE-2020-14343 | Critical |
 
 #### Container Vulnerabilities (Container Scanning)

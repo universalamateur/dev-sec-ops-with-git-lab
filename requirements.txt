@@ -22,13 +22,14 @@ pytest-mock==3.14.0
 # The vulnerable code paths are NOT exercised in the application
 # =============================================================================
 
-urllib3==1.26.5
-# CVE-2021-33503 - ReDoS in URL parsing (High Severity)
-# Demo: Shows how Dependency Scanning detects vulnerable transitive dependencies
+urllib3==1.26.11
+# CVE-2023-43804 - Cookie header leak on redirects (Medium Severity)
+# CVE-2025-66418 - Unbounded decompression chain DoS (High Severity)
+# Note: Version 1.26.11 is minimum required by sentry-sdk, still has multiple CVEs
 
-Pillow==9.3.0
-# CVE-2023-44271 - Denial of Service via malformed images (High Severity)
-# Demo: Illustrates detection of vulnerabilities in image processing libraries
+Pillow==10.0.0
+# CVE-2023-50447 - Arbitrary Code Execution via ImageMath.eval (Critical Severity)
+# Demo: Illustrates detection of Critical vulnerabilities in image processing libraries
 
 PyYAML==5.3.1
 # CVE-2020-14343 - Arbitrary code execution via yaml.load() (Critical Severity)
