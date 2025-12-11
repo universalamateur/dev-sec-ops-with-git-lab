@@ -187,9 +187,30 @@ include:
 # ==========================================================================
 # Override default template settings to use our custom stages and dependencies
 # Templates default to 'test' stage - we move them to '❄️ Security' stage
+# Base jobs must also be overridden to fix stage validation errors
 
+# -----------------------------------------------------------------------------
+# Base Configuration Jobs (required for stage validation)
+# -----------------------------------------------------------------------------
+dependency_scanning:
+  stage: '❄️ Security'
+
+sast:
+  stage: '❄️ Security'
+
+.secret-analyzer:
+  stage: '❄️ Security'
+
+# -----------------------------------------------------------------------------
+# Analyzer Job Overrides
+# -----------------------------------------------------------------------------
 # Dependency Scanning - Python analyzer override
 gemnasium-python-dependency_scanning:
+  stage: '❄️ Security'
+  needs: []
+
+# Dependency Scanning - General analyzer override (for non-Python dependencies)
+gemnasium-dependency_scanning:
   stage: '❄️ Security'
   needs: []
 
