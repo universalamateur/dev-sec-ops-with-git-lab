@@ -233,6 +233,10 @@ secret_detection:
   stage: '❄️ Security'
   needs: []
 
+# Flake8 Code Quality override - pin Python version for Pillow compatibility
+flake8:
+  image: python:3.11
+
 # ==========================================================================
 # 8. MERGE REQUEST QUALITY GATE
 # ==========================================================================
