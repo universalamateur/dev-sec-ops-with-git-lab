@@ -156,10 +156,61 @@ mcp__Jira__getJiraIssue with issueIdOrKey: "KAN-9"
 ### Demo-Specific MCP Usage
 
 - Use `mcp__gitlab__list_project_issues` to show active demo scenarios
-- Use `mcp__gitlab__get_merge_request` for security fix analysis  
+- Use `mcp__gitlab__get_merge_request` for security fix analysis
 - Use `mcp__gitlab__list_pipeline_jobs` to demonstrate parallel scanning
 - Use `mcp__gitlab__get_job` for detailed security scan results
 - Reference specific artifacts: Pipeline #2031546143, Issues #22-#25, MRs !19-!22
+
+## Jira Integration for Planning
+
+This project uses **Jira** for high-level planning, epics, and cross-platform workflow demonstrations.
+
+### Jira Connection Details
+
+| Field | Value |
+|-------|-------|
+| **Jira Site** | https://fsieverding.atlassian.net |
+| **Cloud ID** | `d3477cab-e4b2-438c-9f0b-b5f7dc82fd9a` |
+| **Project Name** | dev-sec-ops-with-git-lab-in-duo-foundry |
+| **Project Key** | `KAN` |
+| **Issue Types** | Epic, Task, Subtask |
+
+### MCP Configuration for Jira
+
+Add to `.mcp.json` in project root:
+
+```json
+{
+  "mcpServers": {
+    "Jira": {
+      "type": "sse",
+      "url": "https://mcp.atlassian.com/v1/sse"
+    }
+  }
+}
+```
+
+### Jira MCP Tools for Demo
+
+- `mcp__Jira__searchJiraIssuesUsingJql` - Query issues with JQL
+- `mcp__Jira__getJiraIssue` - Get issue details by key (e.g., KAN-1)
+- `mcp__Jira__createJiraIssue` - Create new issues
+- `mcp__Jira__getVisibleJiraProjects` - List accessible projects
+- `mcp__Jira__search` - Rovo Search across Jira and Confluence
+
+### GitLab ↔ Jira Workflow
+
+1. **Planning in Jira**: Create Epics and Tasks for feature planning
+2. **Development in GitLab**: Reference Jira issues using `KAN-XX` in commits/MRs
+3. **Traceability**: Link GitLab Issues to Jira for end-to-end visibility
+4. **Demo Value**: Show cross-platform DevSecOps workflow integration
+
+### Jira Usage Guidelines
+
+- **Use Jira for**: Epics, stakeholder planning, cross-team coordination
+- **Use GitLab Issues for**: Technical work, security findings, MR-linked tasks
+- **Always reference**: Use `KAN-XX` format when linking to Jira issues
+- **Cloud ID**: Always pass `d3477cab-e4b2-438c-9f0b-b5f7dc82fd9a` to Jira MCP tools
 
 ## DevSecOps Flask Development Rules
 

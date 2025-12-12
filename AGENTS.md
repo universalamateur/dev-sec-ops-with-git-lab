@@ -155,24 +155,50 @@ python3 freezer.py
 
 ## Jira Integration
 
-This project uses **Jira for planning** via MCP integration.
+This project uses **Jira** for high-level planning, epics, and cross-platform issue tracking.
 
-- **Project Name**: `dev-sec-ops-with-git-lab-in-duo-foundry`
-- **Project Key**: `KAN`
-- **MCP Tools**: Use `mcp__Jira__*` tools for all Jira operations
+### Connection Details
 
-### Key Jira MCP Tools
+| Field | Value |
+|-------|-------|
+| **Jira Site** | https://fsieverding.atlassian.net |
+| **Cloud ID** | `d3477cab-e4b2-438c-9f0b-b5f7dc82fd9a` |
+| **Project Name** | dev-sec-ops-with-git-lab-in-duo-foundry |
+| **Project Key** | `KAN` |
+| **Issue Types** | Epic, Task, Subtask |
 
-| Tool | Purpose |
-|------|---------|
-| `mcp__Jira__search` | Search for issues |
-| `mcp__Jira__getJiraIssue` | Get issue details (e.g., KAN-9) |
-| `mcp__Jira__createJiraIssue` | Create new issues |
-| `mcp__Jira__editJiraIssue` | Update issues |
-| `mcp__Jira__searchJiraIssuesUsingJql` | Advanced JQL queries |
+### MCP Configuration
 
-### Usage Guidelines
+To connect AI assistants (Claude Code, GitLab Duo) to Jira, add to `.mcp.json`:
 
-1. Use Jira MCP for planning and tracking tasks
-2. Reference Jira issues in commits/MRs (e.g., `KAN-9`)
-3. Link GitLab MRs to Jira issues for traceability
+```json
+{
+  "mcpServers": {
+    "Jira": {
+      "type": "sse",
+      "url": "https://mcp.atlassian.com/v1/sse"
+    }
+  }
+}
+```
+
+Authentication is handled via OAuth through Atlassian's MCP endpoint.
+
+### Usage Pattern
+
+- **Jira**: Epics, planning, stakeholder-facing issues, cross-team coordination
+- **GitLab Issues**: Technical implementation, security findings, MR-linked work
+- **Linking**: Reference Jira issues in GitLab commits/MRs using `KAN-XX` format
+
+### Common Jira MCP Operations
+
+```
+# Search issues
+mcp__Jira__searchJiraIssuesUsingJql(cloudId, jql="project = KAN")
+
+# Get issue details
+mcp__Jira__getJiraIssue(cloudId, issueIdOrKey="KAN-1")
+
+# Create issue
+mcp__Jira__createJiraIssue(cloudId, projectKey="KAN", issueTypeName="Task", summary="...")
+```
