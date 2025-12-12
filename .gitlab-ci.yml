@@ -74,6 +74,9 @@ variables:
 
   # SAST Configuration
   SAST_EXCLUDED_PATHS: "spec, test, tests, tmp, .venv, build, public"
+  # Enable GitLab Advanced SAST for cross-file and cross-function analysis
+  # This enables deeper vulnerability detection including taint tracking
+  GITLAB_ADVANCED_SAST_ENABLED: "true"
 
   # Secret Detection Configuration
   SECRET_DETECTION_EXCLUDED_PATHS: "spec, test, tests, tmp, .venv, build, public"

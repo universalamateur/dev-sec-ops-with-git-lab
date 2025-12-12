@@ -457,3 +457,98 @@ def cached_transformations():
 
 if __name__ == '__main__':
     app.run(debug=True)
+
+
+# =============================================================================
+# ⚠️ INTENTIONAL CODE QUALITY VIOLATIONS - For GitLab Code Quality Demo
+# =============================================================================
+# These code patterns are intentionally included to demonstrate flake8 detection.
+# DO NOT use these patterns in production code!
+# Detection: GitLab Code Quality scanner (flake8) will flag these issues.
+# =============================================================================
+
+# E101: indentation contains mixed spaces and tabs
+def mixed_indentation_example():
+	 x = 1  # This line has a tab then space - E101
+	 return x
+
+# W291: trailing whitespace
+def trailing_whitespace_demo():
+    """This function has trailing whitespace on line above."""
+    return "demo"
+
+# E711: comparison to None should be 'if x is None:'
+def none_comparison_violation(value):
+    if value == None:  # E711 - should use 'is None'
+        return "empty"
+    return value
+
+# E712: comparison to True/False should be 'if x:' or 'if not x:'
+def bool_comparison_violation(flag):
+    if flag == True:  # E712 - should use 'if flag:'
+        return "enabled"
+    if flag == False:  # E712 - should use 'if not flag:'
+        return "disabled"
+    return "unknown"
+
+# F841: local variable assigned but never used
+def unused_variable_demo():
+    unused_var = "I'm never used"  # F841
+    another_unused = 42  # F841
+    return "done"
+
+# W503/W504: line break before/after binary operator (configurable)
+def line_break_operator_demo(a, b, c):
+    result = (a
+        + b  # Line break after operator - varies by config
+        + c)
+    return result
+
+# E302: expected 2 blank lines, found 1
+def insufficient_blank_lines():
+    pass
+def another_function_too_close():  # E302 - needs 2 blank lines before
+    pass
+
+
+# E265: block comment should start with '# '
+#No space after hash - E265
+
+# E225: missing whitespace around operator
+def missing_whitespace():
+    x=1+2  # E225 - should be x = 1 + 2
+    return x
+
+# E231: missing whitespace after ','
+def missing_comma_space(a,b,c):  # E231
+    return a+b+c
+
+# C901: function is too complex (cyclomatic complexity)
+def overly_complex_function(x):
+    """Intentionally complex function for demo."""
+    if x == 1:
+        return "one"
+    elif x == 2:
+        return "two"
+    elif x == 3:
+        return "three"
+    elif x == 4:
+        return "four"
+    elif x == 5:
+        return "five"
+    elif x == 6:
+        return "six"
+    elif x == 7:
+        return "seven"
+    elif x == 8:
+        return "eight"
+    elif x == 9:
+        return "nine"
+    elif x == 10:
+        return "ten"
+    elif x == 11:
+        return "eleven"
+    elif x == 12:
+        return "twelve"
+    else:
+        return "other"

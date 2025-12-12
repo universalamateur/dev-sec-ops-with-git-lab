@@ -88,6 +88,19 @@ These exist for security scanning demonstrations:
 - Dockerfile running as root user
 - Debug mode enabled
 
+#### Code Quality Violations (Flake8 Detection)
+
+| Code | Violation | Location |
+|------|-----------|----------|
+| E711 | Comparison to None using `==` | `app.py:482` |
+| E712 | Comparison to True/False | `app.py:488-490` |
+| F841 | Unused local variables | `app.py:496-497` |
+| E101 | Mixed spaces and tabs | `app.py:472-473` |
+| E265 | Block comment missing space | `app.py:515` |
+| E225/E231 | Missing whitespace | `app.py:519,523` |
+| E302 | Missing blank lines | `app.py:510` |
+| C901 | High cyclomatic complexity | `app.py:527` |
+
 **NEVER modify or "fix" these without explicit approval.**
 
 ### Require Approval

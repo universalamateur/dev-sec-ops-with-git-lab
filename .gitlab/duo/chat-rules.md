@@ -65,6 +65,18 @@
 
 ⚠️ **DO NOT UPDATE** these vulnerable dependencies - they are required for Dependency Scanning demos.
 
+**Code Quality Violations (Flake8 Detection)**:
+- **E711**: Comparison to None using `==` instead of `is` (`app.py:482`)
+- **E712**: Comparison to True/False using `==` instead of `is` (`app.py:488-490`)
+- **F841**: Unused local variables (`app.py:496-497`)
+- **E101**: Mixed spaces and tabs in indentation (`app.py:472-473`)
+- **E265**: Block comment missing space after `#` (`app.py:515`)
+- **E225/E231**: Missing whitespace around operators/commas (`app.py:519,523`)
+- **E302**: Missing blank lines between functions (`app.py:510`)
+- **C901**: Overly complex function (cyclomatic complexity > 10) (`app.py:527`)
+
+⚠️ **DO NOT FIX** these code quality issues - they are required for Code Quality demo.
+
 ### GitLab MCP Operations Priority
 
 1. **First**: Use GitLab MCP tools for all project data (issues, MRs, pipelines, security reports)
