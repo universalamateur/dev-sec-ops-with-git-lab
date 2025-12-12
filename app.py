@@ -455,6 +455,158 @@ def cached_transformations():
     return f"Cached transformations: {transformations}"
 
 
+# =============================================================================
+# User Registration and Profile Management (KAN-9)
+# =============================================================================
+
+def validate_registration(username, email, password, confirm_password):
+    """Validate user registration input."""
+    errors = []
+    if len(username) < 3 or len(username) > 30:
+        errors.append("Username must be between 3 and 30 characters")
+    if '@' not in email or '.' not in email:
+        errors.append("Invalid email format")
+    if len(password) < 8:
+        errors.append("Password must be at least 8 characters")
+    if password != confirm_password:
+        errors.append("Passwords do not match")
+    return errors
+
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    """Handle user registration."""
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
+        confirm_password = request.form.get('confirm_password', '')
+
+        # Validate input
+        errors = validate_registration(username, email, password, confirm_password)
+        if errors:
+            for error in errors:
+                flash(error, 'error')
+            return redirect(url_for('register'))
+
+        # Check if username already exists
+        conn = sqlite3.connect('users.db')
+        c = conn.cursor()
+        c.execute("SELECT id FROM users WHERE username = ?", (username,))
+        if c.fetchone():
+            flash('Username already exists', 'error')
+            conn.close()
+            return redirect(url_for('register'))
+
+        # INTENTIONAL BUG: Using undefined 'password_hasher' instead of 'sha256'
+        # This will cause a NameError when the route is accessed
+        hashed_password = password_hasher(password.encode()).hexdigest()
+
+        # Insert new user
+        c.execute(
+            "INSERT INTO users (username, email, password_hash, display_name, created_at, is_active) VALUES (?, ?, ?, ?, ?, ?)",
+            (username, email, hashed_password, username, datetime.datetime.now(), True)
+        )
+        conn.commit()
+        conn.close()
+
+        flash('Registration successful! Please login.', 'success')
+        return redirect(url_for('admin_login'))
+
+    return render_template('register.html')
+
+
+@app.route('/profile', methods=['GET', 'POST'])
+def profile():
+    """Handle user profile view and updates."""
+    # Check if user is logged in (simplified - would use session in real app)
+    user_id = session.get('user_id')
+    if not user_id:
+        flash('Please login to view your profile', 'error')
+        return redirect(url_for('admin_login'))
+
+    conn = sqlite3.connect('users.db')
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+
+    if request.method == 'POST':
+        email = request.form.get('email', '').strip()
+        display_name = request.form.get('display_name', '').strip()
+
+        c.execute(
+            "UPDATE users SET email = ?, display_name = ? WHERE id = ?",
+            (email, display_name, user_id)
+        )
+        conn.commit()
+        flash('Profile updated successfully', 'success')
+
+    c.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    user = c.fetchone()
+    conn.close()
+
+    return render_template('profile.html', user=user)
+
+
+@app.route('/profile/change-password', methods=['POST'])
+def change_password():
+    """Handle password change."""
+    user_id = session.get('user_id')
+    if not user_id:
+        flash('Please login first', 'error')
+        return redirect(url_for('admin_login'))
+
+    current_password = request.form.get('current_password', '')
+    new_password = request.form.get('new_password', '')
+    confirm_new_password = request.form.get('confirm_new_password', '')
+
+    if new_password != confirm_new_password:
+        flash('New passwords do not match', 'error')
+        return redirect(url_for('profile'))
+
+    if len(new_password) < 8:
+        flash('New password must be at least 8 characters', 'error')
+        return redirect(url_for('profile'))
+
+    conn = sqlite3.connect('users.db')
+    c = conn.cursor()
+
+    # Verify current password
+    current_hash = sha256(current_password.encode()).hexdigest()
+    c.execute("SELECT id FROM users WHERE id = ? AND password_hash = ?", (user_id, current_hash))
+    if not c.fetchone():
+        flash('Current password is incorrect', 'error')
+        conn.close()
+        return redirect(url_for('profile'))
+
+    # Update password
+    new_hash = sha256(new_password.encode()).hexdigest()
+    c.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new_hash, user_id))
+    conn.commit()
+    conn.close()
+
+    flash('Password changed successfully', 'success')
+    return redirect(url_for('profile'))
+
+
+@app.route('/profile/delete', methods=['POST'])
+def delete_account():
+    """Handle account deletion (soft delete)."""
+    user_id = session.get('user_id')
+    if not user_id:
+        flash('Please login first', 'error')
+        return redirect(url_for('admin_login'))
+
+    conn = sqlite3.connect('users.db')
+    c = conn.cursor()
+    c.execute("UPDATE users SET is_active = FALSE WHERE id = ?", (user_id,))
+    conn.commit()
+    conn.close()
+
+    session.clear()
+    flash('Your account has been deleted', 'success')
+    return redirect(url_for('home'))
+
+
 if __name__ == '__main__':
     app.run(debug=True)
 
