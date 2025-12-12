@@ -148,7 +148,31 @@ python3 freezer.py
 
 ## GitLab Integration
 
-- **Project ID**: `60714849`
-- **Path**: `gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app`
-- **Pages URL**: https://gl-demo-ultimate-fsieverding.gitlab.io/devsecops-demo/devsecops-app/
+- **Project ID**: `77056053`
+- **Path**: `gl-demo-ultimate-fsieverding/Duo-Foundry/dev-sec-ops-with-git-lab-in-duo-foundry`
+- **Pages URL**: https://gl-demo-ultimate-fsieverding.gitlab.io/Duo-Foundry/dev-sec-ops-with-git-lab-in-duo-foundry/
 - Use GitLab MCP tools for issues/MRs, `glab` CLI for quick queries
+
+## Jira Integration
+
+This project uses **Jira for planning** via MCP integration.
+
+- **Project Name**: `dev-sec-ops-with-git-lab-in-duo-foundry`
+- **Project Key**: `KAN`
+- **MCP Tools**: Use `mcp__Jira__*` tools for all Jira operations
+
+### Key Jira MCP Tools
+
+| Tool | Purpose |
+|------|---------|
+| `mcp__Jira__search` | Search for issues |
+| `mcp__Jira__getJiraIssue` | Get issue details (e.g., KAN-9) |
+| `mcp__Jira__createJiraIssue` | Create new issues |
+| `mcp__Jira__editJiraIssue` | Update issues |
+| `mcp__Jira__searchJiraIssuesUsingJql` | Advanced JQL queries |
+
+### Usage Guidelines
+
+1. Use Jira MCP for planning and tracking tasks
+2. Reference Jira issues in commits/MRs (e.g., `KAN-9`)
+3. Link GitLab MRs to Jira issues for traceability

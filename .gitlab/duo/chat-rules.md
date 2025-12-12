@@ -105,7 +105,49 @@
 
 ### DevSecOps Demo Standards
 
-- **Project ID**: `gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app`
+- **Project ID**: `gl-demo-ultimate-fsieverding/Duo-Foundry/dev-sec-ops-with-git-lab-in-duo-foundry`
+
+---
+
+## Jira MCP Integration
+
+This project uses **Jira for planning and issue tracking** via MCP integration.
+
+### Jira Project Details
+
+- **Project Name**: `dev-sec-ops-with-git-lab-in-duo-foundry`
+- **Project Key**: `KAN`
+- **MCP Tools**: Use `mcp__Jira__*` tools for all Jira operations
+
+### Key Jira MCP Tools
+
+- `mcp__Jira__search` - Search for Jira issues across the project
+- `mcp__Jira__getJiraIssue` - Get details of a specific issue (e.g., KAN-9)
+- `mcp__Jira__createJiraIssue` - Create new issues in the KAN project
+- `mcp__Jira__editJiraIssue` - Update existing issues
+- `mcp__Jira__searchJiraIssuesUsingJql` - Advanced JQL queries
+- `mcp__Jira__getVisibleJiraProjects` - List available projects
+
+### Jira Usage Guidelines
+
+1. **Always use Jira MCP** for planning and tracking implementation tasks
+2. **Reference Jira issues** in commit messages and MR descriptions (e.g., `KAN-9`)
+3. **Link GitLab MRs** to Jira issues for full traceability
+4. **Update Jira status** when work progresses through the pipeline
+
+### Example Jira Queries
+
+```
+# Find all open issues
+mcp__Jira__searchJiraIssuesUsingJql with jql: "project = KAN AND status != Done"
+
+# Get specific issue details
+mcp__Jira__getJiraIssue with issueIdOrKey: "KAN-9"
+```
+
+---
+
+## GitLab MCP Integration Rules (continued)
 - **Primary focus**: Security scanning pipeline demonstration
 - **Pipeline monitoring**: Track 6 parallel security scanners (SAST, Container, Dependency, Secret Detection, Code Quality, License)
 - **Issue management**: Demo issues #22-#25 for comprehensive workflow showcase
