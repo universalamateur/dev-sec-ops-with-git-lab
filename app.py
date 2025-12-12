@@ -7,6 +7,19 @@ Includes intentional vulnerabilities for GitLab security scanning demonstrations
 """
 
 # =============================================================================
+# Demo Change: Full DevSecOps Pipeline Tour - December 2025
+# =============================================================================
+# This comment triggers a complete security scan pipeline demonstration.
+# Watch as GitLab runs 6 parallel security scanners:
+#   - SAST (Static Application Security Testing)
+#   - Secret Detection
+#   - Dependency Scanning
+#   - Container Scanning
+#   - Code Quality (Flake8)
+#   - SonarCloud Analysis
+# =============================================================================
+
+# =============================================================================
 # ⚠️ INTENTIONAL VULNERABILITY - CWE-798: Hardcoded Credentials
 # =============================================================================
 # These are demo-safe FAKE AWS credentials for GitLab Secret Detection demo.
