@@ -227,13 +227,13 @@ def check_username():
     if request.method == 'POST':
         username = request.form['username']
 
-        # VULNERABILITY: SQL Injection
-        # This query is vulnerable to SQL injection attacks
-        query = f"SELECT * FROM users WHERE username = '{username}'"
+        # FIXED: Using parameterized query to prevent SQL injection
+        # Parameterized queries separate SQL logic from user data
+        query = "SELECT * FROM users WHERE username = ?"
 
         conn = sqlite3.connect('users.db')
         c = conn.cursor()
-        c.execute(query)
+        c.execute(query, (username,))
         result = c.fetchone()
         conn.close()
 
@@ -663,3 +663,4 @@ def overly_complex_function(x):
         return "twelve"
     else:
         return "other"
+
