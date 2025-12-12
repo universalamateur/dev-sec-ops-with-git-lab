@@ -26,7 +26,7 @@ below.
 
 ## Project Status
 
-🚀 **OPERATIONAL** - October 5, 2025 Update
+🚀 **OPERATIONAL** - December 2025 Update
 
 ### Current State
 
@@ -39,18 +39,16 @@ below.
 - ✅ **GitLab Pages**: Live demo at
   <https://gl-demo-ultimate-fsieverding.gitlab.io/devsecops-demo/devsecops-app/>
 
-### Latest Changes (Oct 5, 2025)
+### Latest Changes (December 2025)
 
-- 🚀 **Pipeline Optimization**: Removed 6 fake jobs, added pip caching,
-  GIT_STRATEGY optimizations
+- 🔒 **Advanced SAST**: Enabled cross-file and cross-function taint tracking
+- 📊 **Code Quality Demo**: Added intentional flake8 violations for demo
+- 🚀 **Pipeline Optimization**: Removed fake jobs, added pip caching
 - 🔒 **Quality Gate**: Added check-merge-status job for MR validation
-- ⚡ **Performance**: 60% faster Python builds with pip caching, 50% faster
-  deployments
-- 🎯 **Interruptible Jobs**: Better resource utilization with cancellable
-  builds
-- 📦 **Package Registry**: Issue #35 created for future implementation
+- ⚡ **Performance**: 60% faster Python builds with pip caching
+- 🎯 **Interruptible Jobs**: Better resource utilization with cancellable builds
 
-### Key Metrics (Updated Oct 5, 2025)
+### Key Metrics (Updated December 2025)
 
 - **Open Issues**: 11 (100% traceability with MRs, including new package
   registry issue)
@@ -476,4 +474,4 @@ See `/runBooks/GitLab-Features-Showcase-Recommendations.md` for full roadmap:
   `/runBooks/GitLab-Features-Showcase-Recommendations.md`
 - **Container Security**: See `/runBooks/ContainerSecurityVulnerabilities.md`
 
-Last Update: 5th Nov 2025
+Last Update: December 2025
