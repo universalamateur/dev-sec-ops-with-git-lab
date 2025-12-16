@@ -492,6 +492,62 @@ def eval_expression():
                            error_message=error_message)
 
 
+@app.route('/profile/<username>')
+def view_profile(username):
+    """
+    Display user profile page.
+
+    Args:
+        username: Username to display profile for
+    """
+    from profile import get_user_profile
+
+    # INTENTIONAL ISSUE: No input validation on username parameter
+    user_data = get_user_profile(username)
+
+    if user_data:
+        return render_template('profile.html', user=user_data, title='User Profile')
+
+    return "User not found", 404
+
+
+@app.route('/profile/<username>/edit', methods=['GET', 'POST'])
+def edit_profile(username):
+    """
+    Edit user profile.
+
+    Args:
+        username: Username to edit
+    """
+    from profile import get_user_profile, update_user_profile
+
+    if request.method == 'POST':
+        email = request.form['email']
+        bio = request.form['bio']
+
+        # INTENTIONAL ISSUE: No validation before update
+        update_user_profile(username, email, bio)
+
+        flash('Profile updated successfully!', 'success')
+        return redirect(url_for('view_profile', username=username))
+
+    user_data = get_user_profile(username)
+    return render_template('edit_profile.html', user=user_data, title='Edit Profile')
+
+
+@app.route('/dashboard')
+def user_dashboard():
+    """
+    Display user dashboard with activity summary.
+    """
+    from profile import getUserActivity
+
+    # INTENTIONAL ISSUE: Getting username from request without validation
+    username = request.args.get('user')
+
+    activities = getUserActivity(username)
+
+    return render_template('dashboard.html', activities=activities, title='Dashboard')
 if __name__ == '__main__':
     app.run(debug=True)
 

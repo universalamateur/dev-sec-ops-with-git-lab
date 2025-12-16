@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            background-color: #f4f4f9;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+        .container {
+            width: 60%;
+            margin: auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        .profile-header {
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .profile-info {
+            margin: 15px 0;
+        }
+        .profile-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .edit-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .edit-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="profile-header">
+        <h1>User Profile</h1>
+    </div>
+
+    <div class="profile-info">
+        <p><span class="profile-label">Username:</span> {{ user[1] }}</p>
+        <p><span class="profile-label">Email:</span> {{ user[2] if user[2] else 'Not provided' }}</p>
+        <p><span class="profile-label">Bio:</span> {{ user[3] if user[3] else 'No bio available' }}</p>
+    </div>
+
+    <a href="/profile/{{ user[1] }}/edit" class="edit-btn">Edit Profile</a>
+    <a href="/" class="edit-btn">Back to Home</a>
+</div>
+</body>
+{% include 'footer.html' %}
+</html>

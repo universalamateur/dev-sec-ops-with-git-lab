@@ -41,6 +41,11 @@ below.
 
 ### Latest Changes (December 2025)
 
+- 👤 **User Profiles**: New profile management system with dashboard
+- 📊 **Activity Tracking**: User activity logging and display
+- 🎨 **UI Enhancements**: Updated templates with profile navigation
+- 🗄️ **Database Migrations**: Schema updates for profile features
+- 🧪 **Test Coverage**: New test suites for profile functionality
 - 🔒 **Advanced SAST**: Enabled cross-file and cross-function taint tracking
 - 📊 **Code Quality Demo**: Added intentional flake8 violations for demo
 - 🚀 **Pipeline Optimization**: Removed fake jobs, added pip caching
