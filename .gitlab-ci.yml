@@ -138,11 +138,11 @@ variables:
 # ==========================================================================
 include:
   # -------------------------------------------------------------------------
-  # Code Quality
+  # Code Quality - DISABLED (component not available on self-managed instance)
   # -------------------------------------------------------------------------
-  - component: $CI_SERVER_FQDN/components/code-quality-oss/codequality-os-scanners-integration/flake8@1.1.1
-    inputs:
-      stage: '🚂 test'
+  # - component: $CI_SERVER_FQDN/components/code-quality-oss/codequality-os-scanners-integration/flake8@1.1.1
+  #   inputs:
+  #     stage: '🚂 test'
 
   # -------------------------------------------------------------------------
   # Security Scanning Templates
@@ -236,11 +236,23 @@ secret_detection:
   stage: '❄️ Security'
   needs: []
 
-# Flake8 Code Quality override - pin Python version for Pillow compatibility
+# Flake8 Code Quality - standalone job (component not available on self-managed)
 # allow_failure: true - violations are informational for demo (E402 from hardcoded creds placement)
 flake8:
+  stage: '🚂 test'
   image: python:3.11
+  needs: []
   allow_failure: true
+  script:
+    - pip install flake8 flake8-gl-codeclimate
+    - flake8 --max-line-length=120 --format=gl-codeclimate --output-file=gl-code-quality-report.json . || true
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+  rules:
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 # ==========================================================================
 # 8. MERGE REQUEST QUALITY GATE
@@ -338,13 +350,14 @@ check-merge-status:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# SonarQUb job
+# SonarQube job - external service, may fail if not configured
 sonarcloud-check:
   image:
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
   stage: '❄️ Security'
   needs: []
+  allow_failure: true  # External service may not be available on self-managed
   cache:
     key: "${CI_JOB_NAME}"
     paths:
@@ -353,33 +366,19 @@ sonarcloud-check:
     - sonar-scanner
 
 
-# Build and push container image using Buildah
+# Build and push container image using Kaniko (non-privileged)
 image:build:
   stage: '🛠 build'
   needs: []
-  image: quay.io/buildah/stable  # Use Buildah for OCI-compliant container builds
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
   interruptible: true
-  cache:
-    key: "buildah-${CI_COMMIT_REF_SLUG}"
-    paths:
-      - .cache/buildah
-  variables:
-    # Use vfs with buildah. Docker offers overlayfs as a default, but Buildah
-    # cannot stack overlayfs on top of another overlayfs filesystem.
-    STORAGE_DRIVER: vfs
-    # Write all image metadata in the docker format, not the standard OCI format.
-    BUILDAH_FORMAT: docker
-    # Cache directory for Buildah
-    BUILDAH_ISOLATION: chroot
-  before_script:
-    # Authenticate with GitLab container registry
-    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
-    - buildah build -t $CS_IMAGE_NAME .  # Build container image with Dockerfile
-    - buildah push $CS_IMAGE_NAME  # Push image with commit SHA tag
-#    - buildah tag $CS_IMAGE_NAME $CI_REGISTRY_IMAGE:latest  # Tag as latest for easier reference
-#    - buildah push $CI_REGISTRY_IMAGE:latest  # Push latest tag
-    - echo "Image name is $CS_IMAGE_NAME"
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile" --destination "${CS_IMAGE_NAME}"
+    - echo "Image pushed - ${CS_IMAGE_NAME}"
 
 
 vanilla:build-job:
