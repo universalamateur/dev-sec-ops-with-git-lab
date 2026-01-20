@@ -1,0 +1,5 @@
+# GitLab Duo Agent Platform - Flow Configuration
+# DevSecOps Demo Application
+
+setup_script:
+  - export LOG_LEVEL=debug
