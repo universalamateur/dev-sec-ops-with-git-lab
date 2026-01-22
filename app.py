@@ -455,6 +455,43 @@ def cached_transformations():
     return f"Cached transformations: {transformations}"
 
 
+# =============================================================================
+# INTENTIONAL VULNERABILITY - CWE-94: Code Injection Demo
+# =============================================================================
+# This route contains intentional code injection vulnerability for GitLab Duo
+# Platform security scanning demonstration. DO NOT USE IN PRODUCTION.
+# =============================================================================
+@app.route('/eval-expression', methods=['GET', 'POST'])
+def eval_expression():
+    """
+    CWE-94: Code Injection Vulnerability Demo Route
+
+    This route intentionally contains code injection vulnerabilities for demonstration purposes.
+    It shows how user input can be directly passed to eval() without proper sanitization.
+
+    WARNING: This is an intentional security vulnerability for demo purposes only.
+    """
+    result = None
+    error_message = None
+    expression = ""
+
+    if request.method == 'POST':
+        expression = request.form.get('expression', '')
+
+        if expression:
+            try:
+                # CWE-94: VULNERABLE CODE INJECTION - Direct eval() on user input
+                # This is intentionally vulnerable for demonstration purposes
+                result = eval(expression)
+            except Exception as e:
+                error_message = f"Evaluation error: {str(e)}"
+
+    return render_template('eval.html',
+                           result=result,
+                           expression=expression,
+                           error_message=error_message)
+
+
 if __name__ == '__main__':
     app.run(debug=True)
 

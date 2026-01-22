@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expression Evaluator - Security Demo</title>
+    <style>
+        body {
+            background-color: #f0f0f5;
+            font-family: Arial, sans-serif;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-top: 20px;
+            margin-bottom: 60px;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .warning-box h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            border-radius: 4px;
+        }
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            border-radius: 4px;
+            color: #721c24;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .demo-examples {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        .demo-examples code {
+            background-color: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .demo-examples ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .demo-examples li {
+            margin: 8px 0;
+        }
+        .vuln-details {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .vuln-details h5 {
+            margin-top: 0;
+            color: #333;
+        }
+        .vuln-details ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        a.nav-link {
+            display: inline-block;
+            padding: 8px 12px;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        a.nav-link:hover {
+            background-color: #545b62;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Expression Evaluator</h1>
+
+        <div class="warning-box">
+            <h4>Security Demo - Code Injection (CWE-94)</h4>
+            <p><strong>WARNING:</strong> This page contains intentional security vulnerabilities for demonstration purposes.</p>
+            <p>This expression evaluator uses Python's <code>eval()</code> function on user input, allowing arbitrary code execution.</p>
+            <p><strong>Demo Purpose:</strong> GitLab Duo Platform SAST scanning demonstration</p>
+        </div>
+
+        <form method="POST" action="/eval-expression">
+            <div class="form-group">
+                <label for="expression">Enter Python Expression:</label>
+                <input type="text"
+                       id="expression"
+                       name="expression"
+                       value="{{ expression }}"
+                       placeholder="e.g., 2 + 2, len('hello'), __import__('os').getcwd()">
+            </div>
+            <button type="submit">Evaluate</button>
+            <a href="/eval-expression" class="btn-secondary" style="text-decoration: none; padding: 10px 15px; border-radius: 4px; color: white;">Clear</a>
+        </form>
+
+        {% if error_message %}
+        <div class="error">
+            <strong>Error:</strong> {{ error_message }}
+        </div>
+        {% endif %}
+
+        {% if result is not none %}
+        <div class="result">
+            <h3>Result:</h3>
+            <p><strong>Expression:</strong> <code>{{ expression }}</code></p>
+            <p><strong>Output:</strong> {{ result }}</p>
+        </div>
+        {% endif %}
+
+        <div class="demo-examples">
+            <h4>Try these code injection examples:</h4>
+            <ul>
+                <li><code>2 + 2</code> - Simple arithmetic</li>
+                <li><code>len("hello")</code> - String function</li>
+                <li><code>__import__('os').getcwd()</code> - Get current directory (RCE)</li>
+                <li><code>__import__('os').listdir('.')</code> - List directory contents (RCE)</li>
+                <li><code>open('app.py').read()[:100]</code> - Read source code (file access)</li>
+            </ul>
+        </div>
+
+        <div class="vuln-details">
+            <h5>Vulnerability Details:</h5>
+            <ul>
+                <li><strong>CWE-94:</strong> Improper Control of Generation of Code ('Code Injection')</li>
+                <li><strong>Risk:</strong> Critical</li>
+                <li><strong>Impact:</strong> Remote Code Execution (RCE), full server compromise</li>
+                <li><strong>Attack Vector:</strong> User input passed directly to eval()</li>
+            </ul>
+
+            <h5 style="margin-top: 15px;">Fix Recommendation:</h5>
+            <p>Never use <code>eval()</code> on user input. Use <code>ast.literal_eval()</code> for safe evaluation of literals, or implement a custom expression parser with strict validation.</p>
+        </div>
+
+        <a href="/" class="nav-link">Back to Home</a>
+    </div>
+    {% include 'footer.html' %}
+</body>
+</html>

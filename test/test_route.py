@@ -271,3 +271,79 @@ These include:
 4. Path traversal vulnerability tests (test_get_file_path_traversal)
 5. XSS vulnerability tests (test_submit_contact_form_xss)
 """
+
+
+class TestCodeInjectionDemo:
+    """Tests for CWE-94: Code Injection vulnerability."""
+
+    def test_eval_expression_route_exists(self, client):
+        """Test that the code injection demo route exists and is accessible."""
+        response = client.get('/eval-expression')
+        assert response.status_code == 200
+        assert b'Code Injection' in response.data
+        assert b'CWE-94' in response.data
+
+    def test_simple_arithmetic_evaluation(self, client):
+        """Test that simple arithmetic expressions work."""
+        response = client.post('/eval-expression', data={
+            'expression': '2 + 2'
+        })
+        assert response.status_code == 200
+        assert b'4' in response.data
+
+    def test_code_injection_vulnerability_present(self, client):
+        """Test that code injection vulnerability is present (for scanning tools to detect)."""
+        # Test basic code injection - get current working directory
+        response = client.post('/eval-expression', data={
+            'expression': "__import__('os').getcwd()"
+        })
+        assert response.status_code == 200
+        # Should execute the injected code (vulnerability confirmed)
+        assert b'Result' in response.data
+
+    def test_code_injection_with_string_functions(self, client):
+        """Test code injection with Python string functions."""
+        response = client.post('/eval-expression', data={
+            'expression': 'len("hello")'
+        })
+        assert response.status_code == 200
+        assert b'5' in response.data
+
+    def test_code_injection_list_operations(self, client):
+        """Test code injection with list operations."""
+        response = client.post('/eval-expression', data={
+            'expression': '[x*2 for x in range(5)]'
+        })
+        assert response.status_code == 200
+        assert b'[0, 2, 4, 6, 8]' in response.data
+
+    def test_empty_expression_handling(self, client):
+        """Test handling of empty expressions."""
+        response = client.post('/eval-expression', data={
+            'expression': ''
+        })
+        assert response.status_code == 200
+
+    def test_invalid_expression_error_handling(self, client):
+        """Test that invalid expressions are handled gracefully."""
+        response = client.post('/eval-expression', data={
+            'expression': 'invalid_syntax((('
+        })
+        assert response.status_code == 200
+        assert b'error' in response.data.lower()
+
+    def test_demo_template_renders_correctly(self, client):
+        """Test that the demo template renders with proper warning messages."""
+        response = client.get('/eval-expression')
+        assert response.status_code == 200
+        assert b'Security Demo' in response.data
+        assert b'WARNING' in response.data
+        assert b'demonstration purposes' in response.data
+
+    def test_vulnerability_documentation_present(self, client):
+        """Test that vulnerability documentation is present in the template."""
+        response = client.get('/eval-expression')
+        assert response.status_code == 200
+        assert b'CWE-94' in response.data
+        assert b'Code Injection' in response.data
+        assert b'eval()' in response.data
