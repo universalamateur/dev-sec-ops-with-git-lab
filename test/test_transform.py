@@ -173,3 +173,104 @@ def test_convert_to_nato_function():
     # Empty input
     assert "Error: Input string is empty" in convert_to_nato("")
 
+
+# =============================================================================
+# Batch Transform Tests (SCRUM-15)
+# =============================================================================
+
+def test_batch_transform_page_load(client):
+    """
+    Test that the batch transform page loads correctly.
+    
+    Verifies that:
+    1. The page returns a 200 status code
+    2. The page title is displayed
+    3. The batch input textarea prompt is displayed
+    """
+    response = client.get('/batch-transform')
+    assert response.status_code == 200
+    assert b'Batch Transformer' in response.data
+    assert b'one item per line' in response.data
+
+
+def test_batch_transform_nato(client):
+    """
+    Test batch NATO transformation with multiple inputs.
+    
+    Sends multiple lines and verifies each is transformed correctly.
+    """
+    response = client.post('/batch-transform', data={
+        'batch_input': 'Hello\nWorld\nTest',
+        'transform_type': 'nato'
+    })
+    assert response.status_code == 200
+    assert b'Hotel Echo Lima Lima Oscar' in response.data
+    assert b'Whiskey Oscar Romeo Lima Delta' in response.data
+    assert b'Tango Echo Sierra Tango' in response.data
+
+
+def test_batch_transform_uppercase(client):
+    """
+    Test batch uppercase transformation.
+    """
+    response = client.post('/batch-transform', data={
+        'batch_input': 'hello world\nfoo bar',
+        'transform_type': 'uppercase'
+    })
+    assert response.status_code == 200
+    assert b'HELLO_WORLD' in response.data
+    assert b'FOO_BAR' in response.data
+
+
+def test_batch_transform_hash(client):
+    """
+    Test batch hash transformation.
+    """
+    from hashlib import sha256
+    expected_hash = sha256('test'.encode()).hexdigest()
+    
+    response = client.post('/batch-transform', data={
+        'batch_input': 'test',
+        'transform_type': 'hash'
+    })
+    assert response.status_code == 200
+    assert expected_hash.encode() in response.data
+
+
+def test_batch_transform_empty_input(client):
+    """
+    Test batch transform with empty input shows error.
+    """
+    response = client.post('/batch-transform', data={
+        'batch_input': '',
+        'transform_type': 'nato'
+    })
+    assert response.status_code == 200
+    assert b'at least one line' in response.data
+
+
+def test_batch_transform_too_many_lines(client):
+    """
+    Test batch transform rejects more than 50 lines.
+    """
+    lines = '\n'.join([f'line{i}' for i in range(51)])
+    response = client.post('/batch-transform', data={
+        'batch_input': lines,
+        'transform_type': 'nato'
+    })
+    assert response.status_code == 200
+    assert b'Maximum 50 lines' in response.data
+
+
+def test_batch_transform_filters_empty_lines(client):
+    """
+    Test that empty lines in batch input are filtered out.
+    """
+    response = client.post('/batch-transform', data={
+        'batch_input': 'Hello\n\n\nWorld\n',
+        'transform_type': 'nato'
+    })
+    assert response.status_code == 200
+    # Should process only 2 items (Hello and World)
+    assert b'2 items' in response.data
+

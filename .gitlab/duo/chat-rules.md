@@ -49,6 +49,7 @@
 #### Intentional Vulnerabilities (Educational Only)
 
 **Application Vulnerabilities (SAST Detection)**:
+
 - **Command Injection (CWE-78)**: `app.py:89-91` in `/admin-login` route
 - **SQL Injection (CWE-89)**: `app.py:175` in `/check-username` route
 - **Path Traversal (CWE-22)**: `app.py:264` in `/get-file/<filename>` route
@@ -56,9 +57,11 @@
 - **Hardcoded Credentials (CWE-798)**: AWS credentials at top of `app.py` (Secret Detection demo)
 
 **Container Vulnerabilities (Container Scanning)**:
+
 - Dockerfile with root user, debug mode enabled
 
 **Dependency Vulnerabilities (Dependency Scanning)**:
+
 - **urllib3==1.26.11**: CVE-2023-43804 - Cookie header leak (Medium), CVE-2025-66418 - DoS (High)
 - **Pillow==10.0.0**: CVE-2023-50447 - Arbitrary Code Execution (Critical)
 - **PyYAML==5.3.1**: CVE-2020-14343 - Arbitrary code execution (Critical)
@@ -66,6 +69,7 @@
 ⚠️ **DO NOT UPDATE** these vulnerable dependencies - they are required for Dependency Scanning demos.
 
 **Code Quality Violations (Flake8 Detection)**:
+
 - **E711**: Comparison to None using `==` instead of `is` (`app.py:482`)
 - **E712**: Comparison to True/False using `==` instead of `is` (`app.py:488-490`)
 - **F841**: Unused local variables (`app.py:496-497`)
@@ -101,39 +105,33 @@
 - **Maintain demo readiness** - all pipelines passing, clear security findings
 - **Use GitLab terminology** - Issues, Merge Requests, Pipelines, Security Dashboard
 
-## GitLab MCP Integration Rules
-
-### DevSecOps Demo Standards
-
-- **Project ID**: `gl-demo-ultimate-fsieverding/Duo-Foundry/dev-sec-ops-with-git-lab-in-duo-foundry`
-
----
-
 ## Jira MCP Integration
 
 This project uses **Jira for planning and issue tracking** via MCP integration.
 
 ### Jira Project Details
 
-- **Project Name**: `dev-sec-ops-with-git-lab-in-duo-foundry`
-- **Project Key**: `KAN`
+- **Jira Instance**: `gitlab-mcp.atlassian.net`
+- **Project Name**: `devsecops-app`
+- **Project Key**: `SCRUM`
+- **Cloud ID**: `c4efa90a-aeed-4f51-bfe2-d9f11336d8c7`
 - **MCP Tools**: Use `mcp__Jira__*` tools for all Jira operations
 
 ### Key Jira MCP Tools
 
 - `mcp__Jira__search` - Search for Jira issues across the project
-- `mcp__Jira__getJiraIssue` - Get details of a specific issue (e.g., KAN-9)
-- `mcp__Jira__createJiraIssue` - Create new issues in the KAN project
+- `mcp__Jira__getJiraIssue` - Get details of a specific issue (e.g., SCRUM-9)
+- `mcp__Jira__createJiraIssue` - Create new issues in the SCRUM project
 - `mcp__Jira__editJiraIssue` - Update existing issues
 - `mcp__Jira__searchJiraIssuesUsingJql` - Advanced JQL queries
-- `mcp__Jira__getVisibleJiraProjects` - List available projects
 
 ### Jira Usage Guidelines
 
 1. **Always use Jira MCP** for planning and tracking implementation tasks
-2. **Reference Jira issues** in commit messages and MR descriptions (e.g., `KAN-9`)
+2. **Reference Jira issues** in commit messages and MR descriptions (e.g., `SCRUM-9`)
 3. **Link GitLab MRs** to Jira issues for full traceability
 4. **Update Jira status** when work progresses through the pipeline
+5. **Use Cloud ID** `c4efa90a-aeed-4f51-bfe2-d9f11336d8c7` for all Jira API calls
 
 ### Example Jira Queries
 
@@ -148,6 +146,7 @@ mcp__Jira__getJiraIssue with issueIdOrKey: "KAN-9"
 ---
 
 ## GitLab MCP Integration Rules (continued)
+
 - **Primary focus**: Security scanning pipeline demonstration
 - **Pipeline monitoring**: Track 6 parallel security scanners (SAST, Container, Dependency, Secret Detection, Code Quality, License)
 - **Issue management**: Demo issues #22-#25 for comprehensive workflow showcase

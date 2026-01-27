@@ -17,6 +17,7 @@ app.config['FREEZER_IGNORE_ENDPOINTS'] = [
     'check_username',       # SQL injection vulnerability (CWE-89)
     'get_file',             # Path traversal vulnerability (CWE-22)
     'submit_contact_form',  # POST-only route
+    'batch_transform',      # POST-only batch processing route
 ]
 
 # Use root-relative URLs for GitLab Pages deployment

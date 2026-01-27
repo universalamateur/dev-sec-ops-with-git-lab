@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            background-color: #f0f0f5;
+            font-family: Arial, sans-serif;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-top: 20px;
+            margin-bottom: 60px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 150px;
+            font-family: monospace;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .results-table th, .results-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .results-table th {
+            background-color: #007bff;
+            color: white;
+        }
+        .results-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .results-table tr:hover {
+            background-color: #e9ecef;
+        }
+        .error-row {
+            background-color: #ffebee !important;
+            color: #c62828;
+        }
+        .flash {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .flash.error {
+            background-color: #ffebee;
+            border: 1px solid #ffcdd2;
+            color: #c62828;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .nav-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #007bff;
+            text-decoration: none;
+        }
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+        .summary {
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('transform_string') }}" class="nav-link">&larr; Back to Single Transform</a>
+        
+        <h1>{{ title }}</h1>
+        
+        {% if error %}
+            <div class="flash error">{{ error }}</div>
+        {% endif %}
+        
+        <div class="info-box">
+            <strong>Batch Processing:</strong> Enter multiple strings (one per line) to transform them all at once.
+            Maximum 50 lines per batch. Each line can be up to 1000 characters.
+        </div>
+        
+        <form method="POST" action="{{ url_for('batch_transform') }}">
+            <div class="form-group">
+                <label for="batch_input">Enter your text (one item per line):</label>
+                <textarea id="batch_input" name="batch_input" 
+                          placeholder="Hello&#10;World&#10;GitLab&#10;DevSecOps">{{ request.form.get('batch_input', '') }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="transform_type">Select transformation:</label>
+                <select id="transform_type" name="transform_type">
+                    {% for value, label in transformation_types.items() %}
+                        <option value="{{ value }}" {% if transform_type == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit">Transform All</button>
+        </form>
+        
+        {% if results %}
+        <div class="summary">
+            <strong>Processed:</strong> {{ results|length }} items using {{ transformation_types[transform_type] }}
+        </div>
+        
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Input</th>
+                    <th>Output</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in results %}
+                <tr {% if item.error %}class="error-row"{% endif %}>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.input }}</td>
+                    <td>{% if item.error %}Error: {{ item.error }}{% else %}{{ item.output }}{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+    
+    {% include 'footer.html' %}
+</body>
+</html>
