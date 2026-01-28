@@ -150,15 +150,17 @@ python3 freezer.py
 
 - **Project ID**: `77056053`
 - **Path**: `gl-demo-ultimate-fsieverding/Duo-Foundry/dev-sec-ops-with-git-lab-in-duo-foundry`
-- **Pages URL**: https://gl-demo-ultimate-fsieverding.gitlab.io/Duo-Foundry/dev-sec-ops-with-git-lab-in-duo-foundry/
+- **Pages URL**: <https://gl-demo-ultimate-fsieverding.gitlab.io/Duo-Foundry/dev-sec-ops-with-git-lab-in-duo-foundry/>
 - Use GitLab MCP tools for issues/MRs, `glab` CLI for quick queries
 
 ## Jira Integration
 
 This project uses **Jira for planning** via MCP integration.
 
-- **Project Name**: `dev-sec-ops-with-git-lab-in-duo-foundry`
-- **Project Key**: `KAN`
+- **Jira Instance**: `gitlab-mcp.atlassian.net`
+- **Project Name**: `devsecops-app`
+- **Project Key**: `SCRUM`
+- **Cloud ID**: `c4efa90a-aeed-4f51-bfe2-d9f11336d8c7`
 - **MCP Tools**: Use `mcp__Jira__*` tools for all Jira operations
 
 ### Key Jira MCP Tools
@@ -166,13 +168,53 @@ This project uses **Jira for planning** via MCP integration.
 | Tool | Purpose |
 |------|---------|
 | `mcp__Jira__search` | Search for issues |
-| `mcp__Jira__getJiraIssue` | Get issue details (e.g., KAN-9) |
+| `mcp__Jira__getJiraIssue` | Get issue details (e.g., SCRUM-9) |
 | `mcp__Jira__createJiraIssue` | Create new issues |
 | `mcp__Jira__editJiraIssue` | Update issues |
 | `mcp__Jira__searchJiraIssuesUsingJql` | Advanced JQL queries |
 
+### Current Open Issues (44 total)
+
+#### Security Vulnerabilities (Intentional - Demo)
+
+| Key | Summary | Type |
+|-----|---------|------|
+| SCRUM-35 | OS Command Injection in admin_login (CWE-78) | Bug |
+| SCRUM-36 | SQL Injection in check_username (CWE-89) | Bug |
+| SCRUM-38 | Path Traversal in get_file route (CWE-22) | Bug |
+| SCRUM-37 | Reflected XSS in submit_contact_form | Bug |
+| SCRUM-39 | Hardcoded Flask Secret Key | Bug |
+| SCRUM-40 | Reflected XSS in check_username route | Bug |
+
+#### Code Quality Issues
+
+| Key | Summary | Type |
+|-----|---------|------|
+| SCRUM-41 | High Cognitive Complexity in admin_login | Task |
+| SCRUM-42 | High Cognitive Complexity in security_scanner.py | Task |
+| SCRUM-43 | Duplicate String Literal in app.py | Task |
+| SCRUM-44 | Bare except clause in fuzz.py | Task |
+| SCRUM-4 | Fix Flake8 Code Quality Violations | Bug |
+
+#### Feature Requests
+
+| Key | Summary | Type |
+|-----|---------|------|
+| SCRUM-2 | Enhance DevSecOps Demo with Advanced Security Testing | Story |
+| SCRUM-5 | Add Additional Educational Security Vulnerabilities | Story |
+| SCRUM-10 | Implement Multi-Factor Authentication (MFA) | Story |
+| SCRUM-15 | Batch Transform Feature Implementation | Story |
+
+#### Infrastructure & Pipeline
+
+| Key | Summary | Type |
+|-----|---------|------|
+| SCRUM-11 | Fix Container Scanning Pipeline Error | Bug |
+| SCRUM-14 | MCP Server Integration Testing | Task |
+
 ### Usage Guidelines
 
 1. Use Jira MCP for planning and tracking tasks
-2. Reference Jira issues in commits/MRs (e.g., `KAN-9`)
+2. Reference Jira issues in commits/MRs (e.g., `SCRUM-9`)
 3. Link GitLab MRs to Jira issues for traceability
+4. Use Cloud ID `c4efa90a-aeed-4f51-bfe2-d9f11336d8c7` for all Jira API calls

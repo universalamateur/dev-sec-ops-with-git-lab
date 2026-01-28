@@ -21,7 +21,8 @@
         "getConfluencePageInlineComments",
         "getConfluencePageDescendants",
         "searchConfluenceUsingCql",
-        "search"
+        "search",
+        "cloudId"
       ]
     },
     "sentry": {
@@ -32,6 +33,18 @@
         "search_issues",
         "get_project"
       ]
+    },
+    "flag-master": {
+      "type": "stdio",
+      "command": "/Users/falko/git/duo-mcp-workshop/.venv/bin/python",
+      "args": [
+        "mcp_server.py"
+      ],
+      "cwd": "/Users/falko/git/duo-mcp-workshop",
+      "env": {
+        "PYTHONPATH": "/Users/falko/git/duo-mcp-workshop"
+      },
+      "approvedTools": true
     },
     "memory": {
       "type": "stdio",
@@ -66,6 +79,27 @@
       "approvedTools": [
         "resolve-library-id",
         "get-library-docs"
+      ]
+    },
+    "sonarqube": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "SONARQUBE_TOKEN",
+        "-e",
+        "SONARQUBE_ORG",
+        "mcp/sonarqube"
+      ],
+      "env": {
+        "SONARQUBE_TOKEN": "${SONARQUBE_TOKEN}",
+        "SONARQUBE_ORG": "${SONARQUBE_ORG}"
+      },
+      "approvedTools": [
+        "get_component_measures"
       ]
     }
   }

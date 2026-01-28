@@ -378,6 +378,27 @@ def validate_input(input_string: str) -> Tuple[bool, Optional[str]]:
     return True, None
 
 
+def perform_transformation(input_string: str, transform_type: str) -> Tuple[Optional[str], Optional[str]]:
+    """
+    Perform a single transformation on an input string.
+
+    Args:
+        input_string: The string to transform
+        transform_type: Type of transformation ('nato', 'uppercase', 'hash')
+
+    Returns:
+        Tuple of (result, error_message) - one will be None
+    """
+    if transform_type == 'nato':
+        return convert_to_nato(input_string), None
+    elif transform_type == 'uppercase':
+        return input_string.upper().replace(' ', '_'), None
+    elif transform_type == 'hash':
+        return sha256(input_string.encode()).hexdigest(), None
+    else:
+        return None, "Invalid transformation type"
+
+
 @app.route('/transform', methods=['GET', 'POST'])
 @app.route('/nato-echo', defaults={'input_string': ''}, methods=['GET'])
 @app.route('/nato-echo/', defaults={'input_string': ''}, methods=['GET'])
@@ -416,14 +437,8 @@ def transform_string(input_string=None):
                                    error=error_message, transformation_types=TRANSFORMATION_TYPES)
 
         # Perform transformation
-        if transform_type == 'nato':
-            result = convert_to_nato(input_string)
-        elif transform_type == 'uppercase':
-            result = input_string.upper().replace(' ', '_')
-        elif transform_type == 'hash':
-            result = sha256(input_string.encode()).hexdigest()
-        else:
-            error_message = "Invalid transformation type selected"
+        result, error_message = perform_transformation(input_string, transform_type)
+        if error_message:
             return render_template('transform.html', title='String Transformer',
                                    error=error_message, transformation_types=TRANSFORMATION_TYPES)
 
@@ -437,6 +452,65 @@ def transform_string(input_string=None):
                                result=result, transformation_types=TRANSFORMATION_TYPES)
 
     return render_template('transform.html', title='String Transformer',
+                           transformation_types=TRANSFORMATION_TYPES)
+
+
+@app.route('/batch-transform', methods=['GET', 'POST'])
+def batch_transform():
+    """
+    Batch transformation route for processing multiple strings at once.
+
+    Accepts multiple input strings (one per line) and applies the selected
+    transformation to each. Returns results in a table format.
+
+    SCRUM-15: Batch Transform Feature Implementation
+    """
+    if request.method == 'POST':
+        batch_input = request.form.get('batch_input', '')
+        transform_type = request.form.get('transform_type', 'nato')
+
+        # Split input by newlines and filter empty lines
+        lines = [line.strip() for line in batch_input.split('\n') if line.strip()]
+
+        if not lines:
+            return render_template('batch_transform.html',
+                                   title='Batch Transformer',
+                                   error='Please enter at least one line of text',
+                                   transformation_types=TRANSFORMATION_TYPES)
+
+        if len(lines) > 50:
+            return render_template('batch_transform.html',
+                                   title='Batch Transformer',
+                                   error='Maximum 50 lines allowed per batch',
+                                   transformation_types=TRANSFORMATION_TYPES)
+
+        # Process each line
+        results = []
+        for line in lines:
+            is_valid, validation_error = validate_input(line)
+            if is_valid:
+                result, _ = perform_transformation(line, transform_type)
+                results.append({'input': line, 'output': result, 'error': None})
+            else:
+                results.append({'input': line, 'output': None, 'error': validation_error})
+
+        # Cache batch results in session
+        if 'batch_transformations' not in session:
+            session['batch_transformations'] = []
+        session['batch_transformations'].append({
+            'type': transform_type,
+            'count': len(results)
+        })
+        session.modified = True
+
+        return render_template('batch_transform.html',
+                               title='Batch Transformer',
+                               results=results,
+                               transform_type=transform_type,
+                               transformation_types=TRANSFORMATION_TYPES)
+
+    return render_template('batch_transform.html',
+                           title='Batch Transformer',
                            transformation_types=TRANSFORMATION_TYPES)
 
 
