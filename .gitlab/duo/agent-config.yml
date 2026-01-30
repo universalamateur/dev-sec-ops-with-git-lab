@@ -1,5 +1,31 @@
 # GitLab Duo Agent Platform - Flow Configuration
-# DevSecOps Demo Application
+# DevSecOps Demo - DEFAULT IMAGE (no custom image)
+
+# NOTE: No custom image specified - uses GitLab default image
+# This demonstrates SRT sandbox blocking MCP connections
 
 setup_script:
+  - echo "=========================================="
+  - echo "=== DAP Flow Setup - dev-sec-ops ========"
+  - echo "=========================================="
+  - echo ""
+  - echo "=== Environment ==="
+  - echo "Image: DEFAULT (GitLab workflow-generic-image)"
+  - echo "MCP Servers: fetch (will be blocked by SRT sandbox)"
+  - echo "Working Dir: $(pwd)"
+  - echo ""
+  - echo "=== Tool Versions ==="
+  - echo "duo-cli: $(duo --version 2>&1 || echo 'not found')"
+  - echo "uvx: $(uvx --version 2>&1 || echo 'not found')"
+  - echo "node: $(node --version 2>&1 || echo 'not found')"
+  - echo ""
+  - echo "=== MCP Config ==="
+  - echo "Config file: .gitlab/duo/mcp.json"
+  - cat .gitlab/duo/mcp.json 2>/dev/null || echo "MCP config not found"
+  - echo ""
+  - echo "=== NOTE: SRT Sandbox Active ==="
+  - echo "MCP connections will be BLOCKED by network sandbox"
+  - echo "Expected: mcp_tools=0, SSE retry errors"
+  - echo ""
+  - echo "=== Setup Complete ==="
   - export LOG_LEVEL=debug
