@@ -679,3 +679,15 @@ cleanup-prerelease-packages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
   allow_failure: true
+
+"Codex:demo-fail":
+  stage: .pre
+  script:
+    - |
+      echo "Codex Pipeline Triage fresh demo failure"
+      echo "Checkout tax expected total: 42.00"
+      echo "Checkout tax actual total: 41.00"
+      exit 1
+  rules:
+    - if: '$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "codex-demo/fresh-mr-20260505-084555"'
+    - when: never
