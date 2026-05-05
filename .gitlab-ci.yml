@@ -350,22 +350,6 @@ check-merge-status:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# SonarQube job - external service, may fail if not configured
-sonarcloud-check:
-  image:
-    name: sonarsource/sonar-scanner-cli:latest
-    entrypoint: [""]
-  stage: '❄️ Security'
-  needs: []
-  allow_failure: true  # External service may not be available on self-managed
-  cache:
-    key: "${CI_JOB_NAME}"
-    paths:
-      - .sonar/cache
-  script:
-    - sonar-scanner
-
-
 # Build and push container image using Kaniko (non-privileged)
 image:build:
   stage: '🛠 build'
