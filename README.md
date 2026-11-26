@@ -1,5 +1,9 @@
 # Seamless DevSecOps - Building and Deploying a Cloud-Native Application with GitLab
 
+![Project logo](./logo.png)
+
+[Lead repository on GitLab](https://gitlab.com/universalamateur1/dev-sec-ops-with-git-lab)
+
 [![Pipeline Status](https://gitlab.com/gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app/badges/main/pipeline.svg)](https://gitlab.com/gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app/-/pipelines)
 [![Coverage](https://gitlab.com/gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app/badges/main/coverage.svg)](https://gitlab.com/gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app/-/graphs/main/charts)
 [![GitLab](https://img.shields.io/badge/GitLab-Ultimate-FC6D26?logo=gitlab)](https://gitlab.com/gl-demo-ultimate-fsieverding/devsecops-demo/devsecops-app)
